@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>共栖 · 整合版</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="home-theme.css" />
+    <link rel="stylesheet" href="integration-room.css" />
+    <link rel="stylesheet" href="home-away.css" />
+    <link rel="stylesheet" href="daily-convergence.css" />
+    <link rel="stylesheet" href="core-edition.css" />
+  </head>
+  <body>
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">⌂</span>
+        <div>共栖<small>AI 生活工作台</small></div>
+      </div>
+      <p class="side-caption">各有故事，也能相遇</p>
+      <nav id="nav" aria-label="共栖功能"></nav>
+      <div class="side-bottom">
+        <span class="local-dot"></span>生活记录保存在本机<small id="integration-profile">独立整合版</small>
+      </div>
+    </aside>
+    <main>
+      <header class="topbar">
+        <div>
+          <span class="eyebrow">COHABIT STUDIO</span>
+          <h1 id="page-title" tabindex="-1">伙伴们</h1>
+        </div>
+        <div class="top-actions">
+          <span id="model-status" class="pill">正在读家庭资料</span
+          ><button id="global-stop" class="stop-button" hidden>暂停全部</button
+          ><button id="open-pets" title="打开透明桌面伙伴浮窗">桌面伙伴</button
+          ><button id="new-role" class="primary" hidden>＋ 新建角色</button>
+        </div>
+      </header>
+      <div id="notice" role="status"></div>
+      <div id="content"></div>
+    </main>
+    <dialog id="editor">
+      <form id="editor-form">
+        <div class="dialog-head">
+          <h2 id="editor-title"></h2>
+          <button type="button" id="editor-close" class="quiet">关闭</button>
+        </div>
+        <div id="editor-fields"></div>
+        <p id="editor-error" class="error"></p>
+        <div class="dialog-actions"><button type="submit" class="primary">保存</button></div>
+      </form>
+    </dialog>
+    <script src="app.js" type="module"></script>
+  </body>
+</html>

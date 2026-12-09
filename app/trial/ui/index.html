@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="theme-color" content="#edf4ef" />
+    <title>小鲸鱼的家 · 共栖离线试玩</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <img class="brand-whale" src="/art/whale.png" alt="" />
+          <div class="brand-copy">
+            <h1>小鲸鱼的家</h1>
+            <p>共栖 · 离线试玩</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span id="connection-state" class="connection-state" data-state="loading" role="status" aria-live="polite"
+            >正在读取本机记录</span
+          >
+          <button
+            id="home-reload"
+            class="icon-button"
+            type="button"
+            data-home-reload
+            title="刷新本机记录"
+            aria-label="刷新本机记录"
+          >
+            ↻
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <aside class="home-panel" aria-label="小鲸鱼的家与已存内容">
+          <section class="house-scene" aria-label="小屋">
+            <img class="house-art" src="/art/living.webp" alt="小屋里的起居室" />
+            <img class="scene-whale" src="/art/whale.png" alt="小鲸鱼" />
+            <div class="scene-label"><span>共栖小屋</span><strong id="role-name">小鲸鱼</strong></div>
+          </section>
+          <div class="home-overview">
+            <p class="eyebrow">本机 · 离线试玩</p>
+            <h2>家里最近</h2>
+            <p id="home-summary" class="home-summary">正在读取聊天、记忆和稿件。</p>
+          </div>
+
+          <section class="shelf-section" aria-labelledby="memory-heading">
+            <div class="shelf-heading">
+              <h2 id="memory-heading">记忆</h2>
+              <span id="memory-count" class="count-badge" aria-label="记忆数量">0</span>
+            </div>
+            <div id="memory-list" class="memory-list" aria-live="polite">
+              <p class="shelf-empty">正在读取已存记忆…</p>
+            </div>
+          </section>
+
+          <section class="shelf-section drafts-section" aria-labelledby="draft-heading">
+            <div class="shelf-heading">
+              <h2 id="draft-heading">已存稿件</h2>
+              <span id="draft-count" class="count-badge" aria-label="稿件数量">0</span>
+            </div>
+            <div id="draft-list" class="draft-list" aria-live="polite">
+              <p class="shelf-empty">正在读取稿件…</p>
+            </div>
+          </section>
+        </aside>
+
+        <section class="chat-panel" aria-label="和小鲸鱼单独聊天">
+          <header class="chat-heading">
+            <div>
+              <p class="eyebrow">私人聊天</p>
+              <h2>和 <span id="chat-role-name">小鲸鱼</span> 聊聊</h2>
+            </div>
+            <span id="turn-state" class="turn-state" data-state="idle" role="status" aria-live="polite">就绪</span>
+          </header>
+
+          <div class="quick-actions" aria-label="快捷输入">
+            <button class="quick-action" type="button" data-sample-recall>
+              <span class="quick-icon" aria-hidden="true">⌁</span>
+              <span class="quick-copy"><strong>问起旧约定</strong><small>散步时记得带哪个保温杯？</small></span>
+              <span class="quick-send">发送</span>
+            </button>
+            <button class="quick-action quick-action--write" type="button" data-sample-write>
+              <span class="quick-icon" aria-hidden="true">✎</span>
+              <span class="quick-copy"
+                ><strong id="sample-write-title">开始第一稿</strong
+                ><small id="sample-write-copy">从窗边的纸鲸鱼写一段故事。</small></span
+              >
+              <span id="sample-write-action" class="quick-send">填入</span>
+            </button>
+            <button class="quick-action quick-action--sample" type="button" data-sample-memory>
+              <span class="quick-icon" aria-hidden="true">＋</span>
+              <span class="quick-copy"
+                ><strong>填入试玩示例</strong><small>试玩示例 · 虚构资料：散步约定是带蓝色保温杯。</small></span
+              >
+              <span class="quick-send">填入</span>
+            </button>
+          </div>
+
+          <div
+            id="message-list"
+            class="message-list"
+            role="log"
+            aria-live="polite"
+            aria-relevant="additions text"
+            aria-label="聊天记录"
+          >
+            <p class="list-loading">正在读取本机聊天记录…</p>
+          </div>
+
+          <div class="composer-area">
+            <div id="operation-status" class="operation-status" role="status" aria-live="polite" hidden></div>
+            <form id="chat-form" class="composer" autocomplete="off">
+              <label class="sr-only" for="chat-input">写一条消息</label>
+              <textarea
+                id="chat-input"
+                data-chat-input
+                rows="2"
+                placeholder="写一句话，或点上面的快捷输入…"
+                aria-describedby="composer-hint"
+              ></textarea>
+              <button class="send-button" type="submit" data-chat-send>
+                <span aria-hidden="true">↑</span><span>发送</span>
+              </button>
+            </form>
+            <div class="composer-foot">
+              <span id="composer-hint">Enter 发送 · Shift+Enter 换行</span><span>内容保存在本机</span>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="detail-overlay" class="detail-overlay" aria-labelledby="overlay-title">
+      <div class="overlay-shell">
+        <header class="overlay-heading">
+          <div>
+            <p id="overlay-kicker" class="eyebrow">本机记录</p>
+            <h2 id="overlay-title" tabindex="-1">查看内容</h2>
+          </div>
+          <button class="icon-button overlay-close" type="button" data-overlay-close aria-label="关闭">×</button>
+        </header>
+        <div class="overlay-content" data-overlay-content tabindex="0"></div>
+      </div>
+    </dialog>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>

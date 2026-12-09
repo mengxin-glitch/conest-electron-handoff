@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main, 'refactor/**']
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: app/package-lock.json
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install app dependencies
+        working-directory: app
+        run: npm ci
+
+      - name: Check JS formatting
+        working-directory: app
+        run: npm run format:check
+
+      - name: Lint JS sources
+        working-directory: app
+        run: npm run lint
+
+      - name: Check architecture boundaries
+        working-directory: app
+        run: npm run arch:check
+
+      - name: Run default test suite
+        working-directory: app
+        run: npm test
+
+      - name: Verify Vue 3 web workbench
+        working-directory: app/web
+        run: |
+          npm ci
+          npm run typecheck
+          npm run test
+          npm run build
+
+      - name: Run release security preflight
+        working-directory: app
+        run: npm run preflight:release
+
+      - name: Check Python syntax
+        shell: pwsh
+        run: |
+          $pyFiles = Get-ChildItem -Recurse -File -Filter *.py | Where-Object { $_.FullName -notmatch '\\(\.git|node_modules|fixtures)\\' } | Select-Object -ExpandProperty FullName
+          python -m py_compile $pyFiles
+
+      - name: Lint Python sources with Ruff
+        shell: pwsh
+        run: |
+          pip install --quiet ruff
+          ruff check tools

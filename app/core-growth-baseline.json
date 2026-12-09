@@ -1,0 +1,198 @@
+{
+  "core/backup.mjs": {
+    "complexity": {
+      "Function 'verifyBackup'": [29],
+      "Async function 'restoreBackup'": [42]
+    },
+    "lines": 756
+  },
+  "core/budget.mjs": {
+    "complexity": {
+      "Function 'normalizeBudgetPolicy'": [26],
+      "Arrow function": [35, 34]
+    }
+  },
+  "core/family-policy.mjs": {
+    "complexity": {
+      "Function 'localReply'": [33]
+    }
+  },
+  "core/family-room.mjs": {
+    "complexity": {
+      "Method 'view'": [33],
+      "Method 'start'": [35]
+    }
+  },
+  "core/group-policy.mjs": {
+    "complexity": {
+      "Function 'selectResponder'": [44]
+    }
+  },
+  "core/group-simulation.mjs": {
+    "complexity": {
+      "Arrow function": [53]
+    },
+    "lines": 702
+  },
+  "core/group-store.mjs": {
+    "complexity": {
+      "Arrow function": [34]
+    },
+    "lines": 922
+  },
+  "core/home-audit.mjs": {
+    "complexity": {
+      "Function 'auditLibrary'": [30]
+    }
+  },
+  "core/home-away.mjs": {
+    "complexity": {
+      "Function 'validVisit'": [26],
+      "Function 'context'": [34],
+      "Function 'show'": [26]
+    },
+    "lines": 670
+  },
+  "core/life-days.mjs": {
+    "complexity": {
+      "Function 'localSimulations'": [31],
+      "Function 'memoryItem'": [41]
+    }
+  },
+  "core/life-memory.mjs": {
+    "complexity": {
+      "Function 'evidenceForReading'": [36],
+      "Function 'readItem'": [30],
+      "Arrow function": [30]
+    },
+    "lines": 799
+  },
+  "core/life-state.mjs": {
+    "complexity": {
+      "Arrow function": [32]
+    }
+  },
+  "core/media.mjs": {
+    "complexity": {
+      "Function 'gifTimeline'": [26]
+    }
+  },
+  "core/memory-candidate-evidence.mjs": {
+    "complexity": {
+      "Function 'completedCandidate'": [38]
+    }
+  },
+  "core/memory-candidates.mjs": {
+    "complexity": {
+      "Arrow function": [28]
+    }
+  },
+  "core/memory-policy.mjs": {
+    "complexity": {
+      "Function 'classifyMemory'": [55],
+      "Function 'canUseMemory'": [28]
+    }
+  },
+  "core/memory-schema.mjs": {
+    "complexity": {
+      "Arrow function": [31]
+    }
+  },
+  "core/model.mjs": {
+    "lines": 519
+  },
+  "core/owner-memory-decisions.mjs": {
+    "complexity": {
+      "Function 'decisionEvidence'": [48]
+    }
+  },
+  "core/proactive-contact.mjs": {
+    "complexity": {
+      "Method 'reason'": [45]
+    },
+    "lines": 712
+  },
+  "core/reading-plans.mjs": {
+    "complexity": {
+      "Method 'configure'": [30]
+    }
+  },
+  "core/recall-hybrid.mjs": {
+    "complexity": {
+      "Function 'hybridRecall'": [41]
+    }
+  },
+  "core/runtime-recovery.mjs": {
+    "complexity": {
+      "Function 'planRuntimeRecovery'": [58]
+    }
+  },
+  "core/runtime-state.mjs": {
+    "complexity": {
+      "Arrow function": [26]
+    },
+    "lines": 551
+  },
+  "core/service.mjs": {
+    "complexity": {
+      "Async method 'listModels'": [26],
+      "Async method '_buildTurnMessages'": [26],
+      "Method '_handleTurnFailure'": [48],
+      "Async method 'generate'": [31]
+    },
+    "lines": 1219
+  },
+  "core/story-evidence.mjs": {
+    "complexity": {
+      "Function 'storyReceipt'": [47]
+    }
+  },
+  "core/story-work.mjs": {
+    "complexity": {
+      "Arrow function": [27]
+    },
+    "lines": 645
+  },
+  "core/task-runner.mjs": {
+    "complexity": {
+      "Method 'createChatTask'": [26],
+      "Async method 'run'": [34],
+      "Async method 'send'": [34]
+    },
+    "lines": 959
+  },
+  "core/time-clarification.mjs": {
+    "complexity": {
+      "Function 'precedingTurn'": [48],
+      "Function 'timeClarificationCandidate'": [31]
+    }
+  },
+  "core/turn-repair-state.mjs": {
+    "complexity": {
+      "Function 'validBatch'": [34]
+    }
+  },
+  "core/web-study.mjs": {
+    "complexity": {
+      "Async method 'readPage'": [39]
+    },
+    "lines": 505
+  },
+  "core/withdrawal-ledger.mjs": {
+    "lines": 671,
+    "complexity": {
+      "Method 'readVerified'": [44]
+    }
+  },
+  "core/withdrawal-manager.mjs": {
+    "complexity": {
+      "Method 'status'": [42]
+    },
+    "lines": 636
+  },
+  "core/withdrawal-schema.mjs": {
+    "complexity": {
+      "Function 'normalizeWithdrawalOperation'": [29]
+    }
+  }
+}

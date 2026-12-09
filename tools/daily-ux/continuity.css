@@ -1,0 +1,87 @@
+/* Private chat continuity, using the lamplight paper, pine and brass palette. */
+body[data-theme="lamplight"][data-page="chat"] .chat-box > .continuity-toolbar,
+body[data-theme="lamplight"][data-page="chat"] .chat-box > .continuity-search-panel {
+  flex: none;
+  min-width: 0;
+  padding-inline: clamp(9px, 1.5vw, 15px);
+  border-bottom: 1px solid var(--ll-edge);
+}
+body[data-theme="lamplight"][data-page="chat"] .continuity-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 7px;
+  padding-block: 4px;
+  background: var(--ll-paper);
+}
+body[data-theme="lamplight"][data-page="chat"] .continuity-toolbar button,
+body[data-theme="lamplight"][data-page="chat"] .continuity-search-panel button {
+  min-height: 26px;
+  padding: 2px 8px;
+  font-size: 12px;
+}
+body[data-theme="lamplight"][data-page="chat"] .continuity-toolbar [aria-expanded="true"] {
+  background: #e8eddf;
+}
+body[data-theme="lamplight"][data-page="chat"] .continuity-search-panel {
+  padding-block: 6px;
+  background: #faf1e0;
+}
+body[data-theme="lamplight"][data-page="chat"] .continuity-search-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+body[data-theme="lamplight"][data-page="chat"] [data-continuity-query] {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 4px 7px;
+  font-size: 13px;
+}
+body[data-theme="lamplight"][data-page="chat"] .continuity-results {
+  display: grid;
+  max-height: min(18dvh, 150px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+body[data-theme="lamplight"][data-page="chat"] .continuity-results:not(:empty) {
+  margin-top: 4px;
+}
+body[data-theme="lamplight"][data-page="chat"] .continuity-result {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  text-align: start;
+  overflow-wrap: anywhere;
+  background: transparent;
+  border-radius: 0;
+  border: none;
+  border-bottom: 1px solid var(--ll-edge);
+}
+body[data-theme="lamplight"][data-page="chat"] .continuity-result:hover { background: var(--ll-paper); }
+body[data-theme="lamplight"][data-page="chat"] .continuity-result small,
+body[data-theme="lamplight"][data-page="chat"] :is(.continuity-history-status, .continuity-search-hint, .continuity-draft-state) {
+  color: var(--ll-muted);
+  font-size: 11px;
+}
+body[data-theme="lamplight"][data-page="chat"] [data-continuity-search-more] { margin-top: 4px; }
+body[data-theme="lamplight"][data-page="chat"] .chat-box .message.continuity-located > p {
+  outline: 2px solid var(--ll-brass-ink);
+  outline-offset: 2px;
+  background: #fff0c8;
+}
+body[data-theme="lamplight"][data-page="chat"] .message.continuity-located { scroll-margin-block: 12px; }
+body[data-theme="lamplight"][data-page="chat"] [data-continuity-draft-state="unsaved"] { color: #895228; }
+body[data-theme="lamplight"][data-page="chat"] .chat-box > .continuity-draft-state { margin: 4px 12px 0; }
+body[data-theme="lamplight"][data-page="chat"] .continuity-draft-preview {
+  max-height: 20dvh;
+  overflow: auto;
+  margin: 4px 12px 9px;
+  padding: 6px 8px;
+  border-inline-start: 2px solid var(--ll-edge);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+body[data-theme="lamplight"][data-page="chat"] :is(.continuity-toolbar, .continuity-search-panel, .continuity-draft-state)[hidden],
+body[data-theme="lamplight"][data-page="chat"] .continuity-toolbar button[hidden],
+body[data-theme="lamplight"][data-page="chat"] [data-continuity-search-more][hidden] { display: none; }

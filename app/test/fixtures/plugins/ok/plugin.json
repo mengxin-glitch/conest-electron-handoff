@@ -1,0 +1,7 @@
+{
+  "id": "ok",
+  "name": "正常插件",
+  "apiVersion": 1,
+  "entry": "index.js",
+  "capabilities": ["state.read"]
+}

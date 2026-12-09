@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>共栖 · 桌面伙伴</title>
+    <link rel="stylesheet" href="pets.css" />
+  </head>
+  <body>
+    <main id="pet-panel">
+      <header>
+        <span id="drag-handle" title="按住这里拖动">⠿ 共栖桌面伙伴</span
+        ><button id="home" title="回到小屋">回小屋</button><button id="hide">隐藏</button
+        ><button id="close" aria-label="关闭桌面伙伴">×</button>
+      </header>
+      <p id="mode" role="status">正在读取本机状态</p>
+      <div id="members" aria-label="三位桌面伙伴"></div>
+      <div id="actions">
+        <button id="select" disabled>请她先说</button><button id="private" disabled>单独聊聊</button
+        ><button id="pause">暂停全部</button>
+      </div>
+      <footer><span id="hint">选择一位伙伴，再回小屋交流</span><button id="quit">全部退出</button></footer>
+      <p id="notice" role="status"></p>
+    </main>
+    <script src="pets.js" type="module"></script>
+  </body>
+</html>

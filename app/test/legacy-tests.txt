@@ -1,0 +1,5 @@
+# 这些测试依赖历史报告目录或旧的打包产物，不属于默认日用测试。
+# 默认 `npm test` 会跳过它们；`npm run test:all` 仍会全部运行。
+contact-compatibility.test.mjs
+memory-candidate-compatibility.test.mjs
+story-compatibility.test.mjs

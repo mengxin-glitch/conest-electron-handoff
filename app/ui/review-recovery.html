@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <title>共栖 · 恢复副本</title>
+    <link rel="stylesheet" href="review-recovery.css" />
+  </head>
+  <body>
+    <main data-review-recovery>
+      <header class="page-header">
+        <div class="status" role="status" data-review-recovery-status>正在核对恢复副本…</div>
+        <h1>恢复副本</h1>
+        <p>
+          这里保留备份中的私聊、记忆出处和故事稿件，只供本地核对。完整停用历史未验证，资料不可用于当前回忆、发送或续写。
+        </p>
+        <p class="hint" data-review-recovery-restored-at hidden></p>
+      </header>
+      <p class="error" role="alert" data-review-recovery-error hidden></p>
+      <div class="filters" data-review-recovery-filters hidden>
+        <label>角色<select data-review-recovery-role disabled></select></label>
+        <label>私聊<select data-review-recovery-conversation disabled></select></label>
+      </div>
+      <div class="columns" data-review-recovery-records hidden>
+        <section class="panel history" aria-labelledby="history-heading">
+          <h2 id="history-heading">私聊原文</h2>
+          <ul class="records" data-review-recovery-history></ul>
+          <button type="button" data-review-recovery-more="history" hidden>查看更早的消息</button>
+        </section>
+        <section class="panel" aria-labelledby="memories-heading">
+          <h2 id="memories-heading">记忆与出处</h2>
+          <ul class="records" data-review-recovery-memories></ul>
+          <button type="button" data-review-recovery-more="memories" hidden>查看更早的记忆</button>
+        </section>
+        <section class="panel" aria-labelledby="stories-heading">
+          <h2 id="stories-heading">故事旧稿</h2>
+          <ul class="records" data-review-recovery-stories></ul>
+          <button type="button" data-review-recovery-more="stories" hidden>查看更早的稿件</button>
+        </section>
+      </div>
+      <section class="panel" aria-labelledby="home-away-heading" data-review-recovery-home-away hidden>
+        <h2 id="home-away-heading">小屋日常 · 恢复时的存档</h2>
+        <p class="hint" data-review-recovery-home-away-dates></p>
+        <ul class="records" data-review-recovery-home-away-events></ul>
+      </section>
+      <dialog aria-labelledby="detail-title" data-review-recovery-detail>
+        <div class="detail-header">
+          <h2 id="detail-title" data-review-recovery-detail-title>条目原文</h2>
+          <button type="button" data-review-recovery-detail-close autofocus>关闭</button>
+        </div>
+        <p class="hint" data-review-recovery-detail-status role="status"></p>
+        <p class="record-body" data-review-recovery-source-body hidden></p>
+        <p class="record-body" data-review-recovery-draft-body hidden></p>
+      </dialog>
+    </main>
+    <script src="review-recovery.js" type="module"></script>
+  </body>
+</html>

@@ -1,0 +1,11 @@
+import {fixture,mockPages,address,manual} from './web-study-fixture.mjs';
+const [directory,phase]=process.argv.slice(2);
+let now=Date.parse('2026-11-04T08:59:00+08:00');
+const f=await fixture({directory,now:()=>now,reply:()=>{if(phase==='after-submit')process.exit(83);return {content:'合成笔记 [P2]'};}});
+mockPages(()=>({body:manual()}));f.studio.readingPlans.start();
+await f.call('plan.save',{urls:[address],times:['09:00'],dailyLimit:1,enabled:true,expectedVersion:0});
+await f.call('draft.grant',{expectedConfigId:f.studio.db.modelConfig(f.scope.roleId).id,expectedPlanVersion:1,expectedVersion:0,enabled:true,dailyLimit:1});
+if(phase==='before-model')f.studio.db.startModelRequest=()=>process.exit(83);
+now+=60000;await f.studio.readingPlans.tick();
+if(phase==='after-commit')process.exit(83);
+throw Error('expected boundary was not reached');

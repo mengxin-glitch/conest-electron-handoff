@@ -1,0 +1,205 @@
+.home-away {
+  padding: 9px 15px;
+  border-bottom: 1px solid var(--home-border, #deded1);
+  color: var(--home-ink, #28483b);
+  background: #f7f8ef;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.home-away[data-home-away-state='away'] {
+  background: #eff4e9;
+}
+.home-away__row,
+.home-away__recent,
+.home-away__review-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+}
+.home-away__copy {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  flex: 1 1 16rem;
+  gap: 0 9px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.home-away__title {
+  font-weight: 700;
+}
+.home-away__state,
+.home-away__hint,
+.home-away__review-hint,
+.home-away__review-count,
+.home-away__review-state,
+.home-away__event-meta,
+.home-away__event-recorded {
+  color: #52665a;
+  font-size: 12px;
+}
+.home-away__hint {
+  flex-basis: 100%;
+}
+.home-away__button {
+  padding: 5px 10px;
+  min-height: 33px;
+  font-size: 13px;
+  border-color: #b7c9b8;
+  background: var(--home-paper, #fffdf8);
+  white-space: nowrap;
+}
+.home-away__button[aria-busy='true'] {
+  cursor: wait;
+  opacity: 0.7;
+}
+.home-away__button:disabled:not([aria-busy='true']) {
+  cursor: default;
+}
+.home-away__recent {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed #cdd8c9;
+}
+.home-away__recent[hidden],
+.home-away__review-picker[hidden] {
+  display: none;
+}
+.home-away__warning,
+.home-away__error {
+  color: #795530;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.home-away > .home-away__warning:not(:empty),
+.home-away > .home-away__error:not(:empty) {
+  margin-top: 5px;
+}
+.home-away__error {
+  color: #934536;
+}
+.home-away__warning:empty,
+.home-away__error:empty,
+.home-away__review-state:empty,
+.home-away__review-details:empty {
+  display: none;
+}
+
+.home-away__review {
+  width: min(37rem, calc(100vw - 28px));
+  max-width: none;
+  max-height: calc(100vh - 28px);
+  margin: auto;
+  padding: 14px 17px 16px;
+  border: 1px solid #bdcabc;
+  border-radius: 14px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--home-ink, #28483b);
+  background: var(--home-paper, #fffdf8);
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.home-away__review[open] {
+  display: grid;
+  gap: 8px;
+}
+.home-away__review::backdrop {
+  background: #263e3557;
+}
+.home-away__review-header h3 {
+  font-size: 17px;
+  font-weight: 700;
+}
+.home-away__review-picker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 9px;
+  font-size: 12px;
+}
+.home-away__review-select {
+  flex: 1 1 14rem;
+  min-width: 0;
+  max-width: 100%;
+  padding: 5px 7px;
+  border: 1px solid #b7c9b8;
+  border-radius: 7px;
+  background: #fcfbf5;
+  color: inherit;
+  text-overflow: ellipsis;
+}
+.home-away__review [data-home-away-review-retry] {
+  justify-self: start;
+}
+.home-away__review-details {
+  display: grid;
+  gap: 7px;
+}
+.home-away__review-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  padding: 5px 0;
+  border-top: 1px solid var(--home-border, #deded1);
+}
+.home-away__review-summary p {
+  color: #52665a;
+  font-size: 12px;
+}
+.home-away__events {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.home-away__event {
+  padding: 7px 9px;
+  border-left: 2px solid #91aa93;
+  background: #f0f4ea;
+}
+.home-away__event[data-home-away-source='catchup'] {
+  border-left-color: #bb9c6c;
+  background: #f8f1e5;
+}
+.home-away__event-meta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 1px 8px;
+  margin-bottom: 3px;
+}
+.home-away__event-source {
+  padding: 0 5px;
+  border-radius: 4px;
+  color: #355744;
+  background: #dce8d8;
+  font-weight: 650;
+}
+.home-away__event[data-home-away-source='catchup'] .home-away__event-source {
+  color: #694a2d;
+  background: #efe0c8;
+}
+.home-away__event-text {
+  white-space: pre-wrap;
+}
+.home-away__event-recorded {
+  display: block;
+  margin-top: 3px;
+}
+.home-away__bookmark {
+  padding: 6px 0 0;
+  border-top: 1px solid var(--home-border, #deded1);
+}
+.home-away__bookmark span {
+  display: block;
+}
+.home-away__review-empty {
+  color: #52665a;
+}

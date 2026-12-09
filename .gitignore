@@ -1,0 +1,45 @@
+# 本地资料与构建产物
+node_modules/
+__pycache__/
+*.pyc
+app/web/dist/
+profiles/
+reports/
+preview/
+release/
+backups/
+runtime/
+undefined/
+undefined.*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+*.jsonl
+*.ndjson
+*.tap
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+original-trial-ready.json
+/日用合流对账.md
+*.zip
+*.asar
+*.log
+*.tmp
+
+# 本机世界桥配置（含本机令牌与角色绑定）
+world/data/home-bridge.json
+world/.godot/
+角色素材库/
+
+# 编辑器与构建临时文件
+*.bak
+*.bak-*
+*.backup
+.DS_Store
+Thumbs.db

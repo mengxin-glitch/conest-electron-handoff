@@ -1,0 +1,113 @@
+/* Responsive geometry for the original 灯下小屋 theme. The ordinary window uses its original sheet. */
+@media (min-width: 1180px) and (min-height: 640px) {
+  body[data-theme="lamplight"][data-lamplight-layout="panorama"] {
+    --ll-canvas: 1760px;
+    --ll-letter-column: 860px;
+    --ll-wide-gap: clamp(13px, 1.25vw, 22px);
+  }
+  body[data-theme="lamplight"][data-lamplight-layout="panorama"]:is([data-page="chat"], [data-page="memory"]) {
+    --ll-canvas: 1172px;
+  }
+  body[data-theme="lamplight"][data-lamplight-layout="panorama"] main {
+    width: min(calc(100% - var(--ll-rail)), var(--ll-canvas));
+    max-width: var(--ll-canvas);
+    margin-inline-start: max(var(--ll-rail), calc((100% + var(--ll-rail) - var(--ll-canvas)) / 2));
+    padding-inline: clamp(17px, 1.7vw, 32px);
+  }
+
+  /* On a wide screen the home artwork and notebook share one column.
+     The living-room conversation sits beside them instead of below the fold. */
+  body[data-theme="lamplight"][data-lamplight-layout="panorama"] [data-family-view]:has(> .home-room + .home-conversation):not(:has(> .wide-note)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.43fr) minmax(330px, 1fr);
+    grid-template-rows: auto auto 1fr;
+    gap: 13px var(--ll-wide-gap);
+    align-items: start;
+  }
+  body[data-theme="lamplight"][data-lamplight-layout="panorama"] [data-family-view] > :is(.home-room, .home-conversation, .family-notebook, .home-window-tools) {
+    min-width: 0;
+  }
+  body[data-theme="lamplight"][data-lamplight-layout="panorama"] [data-family-view]:has(> .home-room + .home-conversation):not(:has(> .wide-note)) > * {
+    grid-column: 1 / -1;
+  }
+  body[data-theme="lamplight"][data-lamplight-layout="panorama"] [data-family-view]:has(> .home-room + .home-conversation):not(:has(> .wide-note)) > .home-room {
+    grid-area: 1 / 1;
+    margin: 0;
+  }
+  body[data-theme="lamplight"][data-lamplight-layout="panorama"] [data-family-view]:has(> .home-room + .home-conversation):not(:has(> .wide-note)) > .home-conversation {
+    grid-area: 1 / 2 / span 3;
+    margin: 0;
+  }
+  body[data-theme="lamplight"][data-lamplight-layout="panorama"] [data-family-view]:has(> .home-room + .home-conversation):not(:has(> .wide-note)) > .family-notebook {
+    grid-area: 2 / 1;
+    margin: 0;
+  }
+  body[data-theme="lamplight"][data-lamplight-layout="panorama"] [data-family-view]:has(> .home-room + .home-conversation):not(:has(> .wide-note)) > .home-window-tools {
+    grid-area: 3 / 1;
+    margin: 0;
+  }
+  body[data-theme="lamplight"][data-lamplight-layout="panorama"] .home-room .home-stage {
+    height: clamp(184px, 24dvh, 328px);
+  }
+  body[data-theme="lamplight"][data-lamplight-layout="panorama"] .home-room .home-room-art { object-position: 51% 53%; }
+  body[data-theme="lamplight"][data-lamplight-layout="panorama"] .home-room:not(.compact) .home-cast .home-person {
+    min-height: clamp(99px, 10.5dvh, 138px);
+  }
+  body[data-theme="lamplight"][data-lamplight-layout="panorama"] .home-room:not(.compact) .home-cast .home-figure {
+    height: clamp(124px, 13.5dvh, 176px);
+    bottom: -34px;
+  }
+  body[data-theme="lamplight"][data-lamplight-layout="panorama"] .home-conversation .family-log {
+    min-height: clamp(120px, 23dvh, 312px);
+    max-height: min(46dvh, 570px);
+  }
+
+  /* A shorter line of sight between the speakers. Both columns start at the top. */
+  body[data-theme="lamplight"][data-lamplight-layout="panorama"] .lamplight-group.page-content:has(> .lamplight-layout):not(:has(> .simulation-panel, > .wide-note)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(268px, 24%, 345px);
+    grid-template-rows: auto auto minmax(230px, 1fr);
+    grid-template-areas: "room people" "switcher people" "chat people";
+    gap: 10px var(--ll-wide-gap);
+  }
+  body[data-theme="lamplight"][data-lamplight-layout="panorama"] .lamplight-group.page-content:has(> .lamplight-layout):not(:has(> .simulation-panel, > .wide-note)) > .lamplight-layout {
+    display: contents;
+  }
+  body[data-theme="lamplight"][data-lamplight-layout="panorama"] .lamplight-group > .lamplight-hero {
+    grid-area: room;
+    min-height: clamp(120px, 11.5dvh, 151px);
+  }
+  body[data-theme="lamplight"][data-lamplight-layout="panorama"] .lamplight-group > .lamplight-toolbar { grid-area: switcher; }
+  body[data-theme="lamplight"][data-lamplight-layout="panorama"] .lamplight-layout > .group-conversation { grid-area: chat; }
+  body[data-theme="lamplight"][data-lamplight-layout="panorama"] .lamplight-layout > .lamplight-side {
+    grid-area: people;
+    min-width: 0;
+    padding: 0 3px 4px;
+  }
+  body[data-theme="lamplight"][data-lamplight-layout="panorama"] .lamplight-layout .group-history[data-group-history] {
+    display: flex;
+    flex-direction: column;
+    padding-inline: clamp(13px, 2.2vw, 40px);
+  }
+  body[data-theme="lamplight"][data-lamplight-layout="panorama"] .lamplight-transcript {
+    flex: none;
+    width: min(100%, var(--ll-letter-column));
+    margin: auto auto 0;
+  }
+  body[data-theme="lamplight"][data-lamplight-layout="panorama"] .lamplight-post { max-width: min(92%, 38em); }
+  body[data-theme="lamplight"][data-lamplight-layout="panorama"] .lamplight-bubble { font-size: 14px; }
+  body[data-theme="lamplight"][data-lamplight-layout="panorama"] .lamplight-composer > :is(textarea, .lamplight-compose-bar, .lamplight-send-state) {
+    width: min(100%, var(--ll-letter-column));
+    margin-inline: auto;
+  }
+  body[data-theme="lamplight"][data-lamplight-layout="panorama"] .lamplight-side .lamplight-member {
+    grid-template-columns: 42px minmax(0, 1fr) auto;
+    min-height: 57px;
+    column-gap: 10px;
+  }
+  body[data-theme="lamplight"][data-lamplight-layout="panorama"] .lamplight-side .lamplight-member .lamplight-avatar {
+    width: 40px;
+    height: 40px;
+  }
+  body[data-theme="lamplight"][data-lamplight-layout="panorama"] .lamplight-side .lamplight-member-copy strong { font-size: 14px; }
+}

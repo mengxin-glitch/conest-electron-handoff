@@ -1,0 +1,6 @@
+{
+  "id": "boom",
+  "name": "会报错的插件",
+  "apiVersion": 1,
+  "entry": "index.js"
+}

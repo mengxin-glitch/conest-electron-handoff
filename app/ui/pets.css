@@ -1,0 +1,274 @@
+:root {
+  font-family: 'Microsoft YaHei', system-ui, sans-serif;
+  color: #28423a;
+  font-synthesis: none;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: #fff9ed;
+  border: 1px solid #c8cdbb;
+  border-radius: 8px;
+  min-height: 29px;
+  padding: 4px 8px;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+button:focus-visible {
+  outline: 3px solid #487d68;
+  outline-offset: 2px;
+}
+#pet-panel {
+  margin: 6px;
+  padding: 9px;
+  border: 1px solid #b9b99c;
+  border-radius: 18px;
+  background: #f8f4e8f5;
+  box-shadow: 0 3px 6px #263d3933;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+}
+header button {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+#drag-handle {
+  touch-action: none;
+  user-select: none;
+  flex: 1;
+  min-width: 55px;
+  cursor: move;
+  font-weight: 600;
+}
+#mode {
+  font-size: 11px;
+  margin: 6px 0;
+  color: #536858;
+}
+#members {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.pet {
+  background: transparent;
+  border: 2px solid transparent;
+  padding: 0 3px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.pet[aria-pressed='true'] {
+  border-color: #8c754d;
+  background: #fff9ed;
+}
+.pet .home-figure {
+  display: block;
+  color: #b5b888;
+  width: 72px;
+  height: 78px;
+}
+.pet.dragon .home-figure {
+  color: #b4a3c1;
+}
+.pet.fish .home-figure {
+  color: #7299ae;
+}
+.home-figure svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.pet strong,
+.pet small {
+  display: block;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pet strong {
+  font-size: 12px;
+}
+.pet small {
+  font-size: 10px;
+  line-height: 1.5;
+  color: #536858;
+}
+.pet[data-state='paused'] .home-figure {
+  filter: saturate(0.4);
+}
+.pet[data-state='speaking'] {
+  background: #e5eddb;
+}
+.pet[data-state='speaking'] .home-figure {
+  animation: pet-speak 1.8s ease-in-out infinite;
+}
+#actions {
+  display: flex;
+  gap: 7px;
+  justify-content: center;
+  margin-top: 7px;
+  font-size: 11px;
+}
+footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  color: #637564;
+  margin-top: 6px;
+}
+footer span {
+  flex: 1;
+}
+footer button {
+  font-size: 10px;
+  min-height: 24px;
+}
+#notice {
+  font-size: 11px;
+  color: #945b43;
+  margin: 5px 0 0;
+  min-height: 0;
+}
+#notice:empty {
+  display: none;
+}
+@keyframes pet-speak {
+  50% {
+    transform: translateY(-2px);
+  }
+}
+body.invisible * {
+  animation-play-state: paused !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media (max-width: 400px) {
+  header {
+    flex-wrap: wrap;
+  }
+  #drag-handle {
+    min-width: 95px;
+  }
+  .pet .home-figure {
+    height: 70px;
+    width: 60px;
+  }
+  #pet-panel {
+    padding: 7px;
+  }
+  header button {
+    padding: 3px 5px;
+  }
+  #actions {
+    gap: 4px;
+  }
+}
+@media (max-height: 250px) {
+  .pet .home-figure {
+    height: 50px;
+    width: 45px;
+  }
+  #mode {
+    margin: 3px 0;
+  }
+  footer {
+    margin-top: 3px;
+  }
+}
+
+#pet-panel {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  max-height: calc(100vh - 12px);
+  overflow: auto;
+}
+header {
+  background: #f8f4e8f0;
+  border: 1px solid #c8cdbb;
+  border-radius: 10px;
+  padding: 4px;
+}
+#mode {
+  display: inline-block;
+  padding: 3px 6px;
+  background: #fff8eaf0;
+  border-radius: 6px;
+}
+.pet strong,
+.pet small {
+  background: #fff8eaf0;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.pet .pet-whale {
+  object-fit: contain;
+  object-position: center bottom;
+}
+.pet .pet-location {
+  margin-top: 2px;
+  background: #e9efe4f0;
+  color: #36574a;
+}
+#actions {
+  background: #f8f4e8f0;
+  border-radius: 10px;
+  padding: 4px;
+}
+footer {
+  background: #f8f4e8f0;
+  border-radius: 8px;
+  padding: 2px 5px;
+}
+#notice:not(:empty) {
+  background: #fff8ed;
+  padding: 5px;
+  border-radius: 5px;
+}
+
+footer span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (min-height: 260px) {
+  #pet-panel {
+    padding: 4px 9px;
+  }
+  #mode {
+    margin: 4px 0;
+  }
+  .pet .home-figure {
+    height: 70px;
+  }
+  #actions {
+    margin-top: 5px;
+  }
+  footer {
+    margin-top: 4px;
+  }
+}

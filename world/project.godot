@@ -1,0 +1,33 @@
+; Engine configuration file.
+; 共栖 · 小屋世界最小原型
+; Godot 4.7.2
+
+config_version=5
+
+[application]
+
+config/name="共栖 · 小屋世界"
+run/main_scene="res://scenes/home_visual.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[autoload]
+
+HomePort="*res://scripts/home_port.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.04, 0.055, 0.07, 1)
+
+[gui]
+
+theme/default_font_multichannel_signed_distance_field=true

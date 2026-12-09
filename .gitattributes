@@ -1,0 +1,19 @@
+# Enforce consistent LF line endings across Windows/macOS/Linux so Prettier and Git diffs stay deterministic.
+* text=auto eol=lf
+
+# Windows batch scripts require CRLF.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.exe binary
+*.dll binary
+*.zip binary
+*.sqlite binary
+*.sqlite3 binary

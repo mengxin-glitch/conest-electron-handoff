@@ -1,0 +1,326 @@
+/* Additions to the existing 0.27.0 house theme, scoped to the daily profile. */
+body[data-daily='true'] {
+  --daily-pine: #203d32;
+  --daily-pine-dark: #142b24;
+  --daily-brass: #edd09b;
+  --daily-brass-ink: #654522;
+  --home-paper: #fff9ee;
+  --home-border: #d9cbb4;
+  --home-ink: #253a31;
+  --daily-display: 'Noto Serif CJK SC', 'Source Han Serif SC', SimSun, serif;
+  background: radial-gradient(ellipse at 88% 0, #fff6de, transparent 48%), #efe9dc;
+  color: var(--home-ink);
+  accent-color: #315b48;
+}
+body[data-daily='true'] [hidden] {
+  display: none !important;
+}
+body[data-daily='true'] .sidebar {
+  background:
+    radial-gradient(ellipse at 12% 0, #706f4a43, transparent 42%),
+    repeating-linear-gradient(94deg, #ffffff05 0 1px, transparent 1px 9px),
+    linear-gradient(165deg, #2b493b, var(--daily-pine-dark) 78%);
+  border-color: #80734b;
+}
+body[data-daily='true'] .sidebar .brand {
+  gap: 10px;
+  padding: 8px;
+  border: 1px solid #d9b9795e;
+  border-radius: 10px;
+  background: #10251e55;
+  font-family: var(--daily-display);
+}
+body[data-daily='true'] .sidebar .brand small {
+  color: #f2d7a3;
+}
+body[data-daily='true'] .sidebar .navigation-label {
+  color: var(--daily-brass);
+}
+body[data-daily='true'] .sidebar #nav button[aria-current='page'] {
+  color: var(--daily-pine-dark);
+  background: linear-gradient(105deg, #eed4a4, #f7ead0);
+  box-shadow: inset 3px 0 #a4753e;
+}
+body[data-daily='true'] .sidebar :is(button, summary):focus-visible {
+  outline-color: #ffe2a2;
+}
+body[data-daily='true'] .topbar {
+  gap: 10px 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #aa916579;
+}
+body[data-daily='true'] :is(.topbar h1, .home-hero-copy h1) {
+  font-family: var(--daily-display);
+}
+body[data-daily='true'] button.primary {
+  background: #2c5242;
+  color: #fff8e8;
+  border-color: #254637;
+}
+body[data-daily='true'] button.primary:not(:disabled):hover {
+  background: #1d3d30;
+}
+body[data-daily='true'] .chat-box {
+  background: var(--home-paper);
+  border-color: var(--home-border);
+  min-width: 0;
+}
+body[data-daily='true'] .daily-chat-box .messages {
+  height: clamp(200px, calc(100dvh - 365px), 780px);
+  background:
+    linear-gradient(#fff9eedb, #fff7e8ea),
+    url('./art/home-doorway.webp') center 58% / cover;
+  overflow-anchor: none;
+}
+body[data-daily='true'] .daily-chat-box .message {
+  min-width: 0;
+}
+body[data-daily='true'] .daily-chat-box .message > p {
+  overflow-wrap: anywhere;
+}
+body[data-daily='true'] .daily-chat-box .composer {
+  background: #f5eddd;
+}
+body[data-daily='true'] .daily-chat-box .composer textarea {
+  min-height: 58px;
+}
+body[data-daily='true'] .daily-chat-box .composer-right {
+  flex-shrink: 0;
+}
+body[data-daily='true'] .daily-house-panels {
+  display: grid;
+  gap: 14px;
+  align-items: start;
+}
+body[data-daily='true'] .daily-house-panels > * {
+  min-width: 0;
+}
+body[data-daily='true'][data-daily-layout='wide'] .daily-house-panels {
+  grid-template-columns: minmax(0, 1.2fr) minmax(320px, 1fr);
+}
+body[data-daily='true'][data-daily-layout='wide'] .daily-chat-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(225px, 0.29fr);
+  align-items: start;
+  gap: 15px;
+}
+body[data-daily='true'] .daily-chat-side {
+  display: none;
+  min-width: 0;
+}
+body[data-daily='true'][data-daily-layout='wide'] .daily-chat-side {
+  display: grid;
+  gap: 10px;
+}
+body[data-daily='true'] .daily-history-toolbar,
+body[data-daily='true'] .daily-history-field,
+body[data-daily='true'] .daily-draft-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px 9px;
+  flex-wrap: wrap;
+}
+body[data-daily='true'] .daily-history-toolbar {
+  padding: 3px 11px;
+  background: #fffaef;
+  border-bottom: 1px solid var(--home-border);
+}
+body[data-daily='true'] :is(.daily-history-toolbar, .daily-draft-bar) button {
+  padding: 5px 8px;
+  font-size: 12px;
+}
+body[data-daily='true'] :is(.daily-draft-state, .daily-history-status) {
+  color: #5c5c4d;
+  font-size: 12px;
+}
+body[data-daily='true'] .daily-draft-bar {
+  margin-top: 4px;
+}
+body[data-daily='true'] :is([data-continuity-draft-state='uncertain'], [data-continuity-draft-state='unsaved']) {
+  color: #805226;
+}
+body[data-daily='true'] [data-continuity-draft-preview] {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+body[data-daily='true'] .daily-history-search {
+  padding: 10px 14px;
+  background: #fbf1df;
+}
+body[data-daily='true'] .daily-history-field {
+  flex-wrap: nowrap;
+}
+body[data-daily='true'] .daily-history-field input {
+  min-width: 0;
+  flex: 1;
+}
+body[data-daily='true'] .daily-history-results {
+  display: grid;
+  gap: 5px;
+  max-height: min(185px, 28vh);
+  overflow: auto;
+}
+body[data-daily='true'] .daily-history-result {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  background: #fffdf8;
+  border: 1px solid var(--home-border);
+}
+body[data-daily='true'] .daily-history-result:hover {
+  background: #f2e6ce;
+}
+body[data-daily='true'] .continuity-located {
+  outline: 2px solid #a9763e;
+  outline-offset: 3px;
+  border-radius: 11px;
+}
+body[data-daily='true'] .daily-recap {
+  padding: 9px 13px;
+}
+body[data-daily='true'] .daily-recap > summary {
+  color: var(--daily-pine);
+  cursor: pointer;
+  padding: 4px 0;
+}
+body[data-daily='true'] .daily-recap > p {
+  margin: 3px 0 7px;
+}
+body[data-daily='true'] .daily-recap-body {
+  max-height: min(315px, 45vh);
+  overflow: auto;
+}
+body[data-daily='true'] .daily-recap-day {
+  padding: 5px 0 8px;
+  border-bottom: 1px solid var(--home-border);
+}
+body[data-daily='true'] .daily-recap-day h3 {
+  color: var(--daily-brass-ink);
+  font-size: 13px;
+}
+body[data-daily='true'] .daily-recap-quote {
+  padding: 6px 0;
+}
+body[data-daily='true'] .daily-recap-quote p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+body[data-daily='true'] .daily-recap-quote button {
+  padding: 4px 3px;
+  font-size: 12px;
+}
+body[data-daily='true'] .daily-chat-recap {
+  margin-top: 10px;
+}
+body[data-daily='true'] .daily-portrait-face,
+body[data-daily='true'] .daily-brand {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  overflow: hidden;
+  vertical-align: middle;
+}
+body[data-daily='true'] .sidebar .daily-brand {
+  padding: 0;
+  border: 1px solid #f6dfb4;
+  background: linear-gradient(145deg, #f6e3ba, #cea16a);
+  color: var(--daily-pine-dark);
+}
+body[data-daily='true'] .daily-portrait-face {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border-radius: 8px;
+  background: #e6dbc3;
+  color: var(--daily-pine);
+}
+body[data-daily='true'] .daily-portrait-face.avatar {
+  width: 52px;
+  height: 52px;
+}
+body[data-daily='true'] .daily-portrait-fallback {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+body[data-daily='true'] :is(.daily-portrait-custom, .daily-portrait-default) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+body[data-daily='true'] .daily-portrait-default {
+  object-position: center 20%;
+}
+body[data-daily='true'] .daily-card-portrait {
+  max-width: 100%;
+  position: relative;
+}
+body[data-daily='true'] .daily-card-portrait[data-portrait-custom] :is(.home-character-art, svg) {
+  visibility: hidden;
+}
+body[data-daily='true'] .daily-card-portrait > .daily-portrait-custom {
+  inset: auto;
+  bottom: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(85%, 124px);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  box-shadow: 0 3px 9px #3f362c30;
+}
+body[data-daily='true'] :is(.daily-card-face, .daily-topbar-portrait, .daily-avatar-author) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+body[data-daily='true'] .daily-avatar-author .daily-portrait-face {
+  width: 25px;
+  height: 25px;
+  border-radius: 6px;
+}
+body[data-daily='true'] .daily-topbar-portrait {
+  margin-top: 6px;
+}
+body[data-daily='true'] .daily-portrait-role {
+  padding: 4px 7px;
+  font-size: 12px;
+}
+body[data-daily='true'] .daily-portrait-editor {
+  width: min(560px, calc(100vw - 28px));
+}
+body[data-daily='true'] .daily-portrait-editor :is(h2, p) {
+  margin-bottom: 8px;
+}
+body[data-daily='true'] .daily-portrait-previews {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+body[data-daily='true'] .daily-portrait-preview {
+  display: grid;
+  place-items: center;
+  width: min(100%, 145px);
+  aspect-ratio: 1;
+  border: 1px solid var(--home-border);
+  border-radius: 11px;
+  background: #faf0df;
+  overflow: hidden;
+}
+body[data-daily='true'] .daily-portrait-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (max-height: 710px) {
+  body[data-daily='true'] .daily-chat-box .messages {
+    height: clamp(148px, calc(100dvh - 335px), 320px);
+  }
+  body[data-daily='true'] .daily-chat-box .composer textarea {
+    min-height: 52px;
+  }
+}

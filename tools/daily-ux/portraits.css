@@ -1,0 +1,116 @@
+/* 头像编辑和挂载点。沿用灯下小屋的色盘与客厅/共同空间布局。 */
+body[data-theme="lamplight"] .sidebar button.brand-mark[data-portrait-trigger="brand"] {
+  position: relative;
+  isolation: isolate;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+}
+
+.portrait-brand-glyph {
+  align-self: start;
+  line-height: 1.25;
+}
+
+.portrait-brand-label {
+  position: absolute;
+  z-index: 1;
+  inset: auto 1px 1px;
+  border-radius: 4px;
+  background: #283a32;
+  color: #fff8ea;
+  font: 650 9px/1.2 system-ui, sans-serif;
+  white-space: nowrap;
+  padding: 1px 0;
+}
+
+.brand-mark[data-portrait-custom] .portrait-brand-glyph { visibility: hidden; }
+.brand-mark > .portrait-custom-img { position: absolute; inset: 0; border-radius: inherit; }
+body[data-theme="lamplight"] button.brand-mark[data-portrait-trigger]:hover { outline: 2px solid #b39768; }
+body[data-theme="lamplight"] button[data-portrait-trigger]:focus-visible {
+  outline: 2px solid #97743c;
+  outline-offset: 3px;
+}
+
+.portrait-face {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.portrait-face-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.portrait-face[data-portrait-custom] > .portrait-face-fallback { visibility: hidden; }
+.portrait-face-fallback [hidden] { display: none; }
+.portrait-face-fallback img { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; }
+.portrait-custom-img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.portrait-face > .portrait-custom-img { position: absolute; inset: 0; }
+
+.portrait-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.portrait-card-head .avatar { margin: 0; flex: 0 0 auto; }
+.portrait-card-head .portrait-role-trigger {
+  min-height: 31px;
+  padding: 4px 9px;
+  border: 1px solid #d6c9b2;
+  background: #fcf7eb;
+  color: #34554d;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.portrait-card-head .portrait-role-trigger:hover { background: #f0eadb; }
+
+.portrait-topbar-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 5px; }
+.portrait-topbar-tools .portrait-role-trigger { padding: 3px 8px; min-height: 26px; font-size: .8rem; }
+.portrait-topbar-face, .portrait-message-face { background: #e3e7dd; color: #405448; border-radius: 7px; flex-shrink: 0; }
+.portrait-topbar-face { width: 29px; height: 29px; font-size: .85rem; }
+.portrait-message-face { width: 18px; height: 18px; font-size: .62rem; }
+.portrait-message-author { display: inline-flex; align-items: center; gap: 5px; }
+
+.home-cast .home-figure[data-portrait-custom] > svg,
+.home-cast .home-figure[data-portrait-custom] > .home-character-art { display: none; }
+.home-cast .home-figure > .portrait-custom-img {
+  width: 100%;
+  height: auto;
+  max-width: 105px;
+  max-height: 100%;
+  aspect-ratio: 1;
+  border: 2px solid #fff5e7;
+  border-radius: 19%;
+  box-shadow: 0 3px 10px #3f312c36;
+}
+
+body[data-theme="lamplight"] dialog[data-portrait-editor] {
+  width: min(440px, calc(100vw - 26px));
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  padding: clamp(14px, 4vw, 24px);
+}
+
+dialog[data-portrait-editor] #portrait-editor-hint { margin: 0 0 13px; }
+.portrait-editor-previews { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.portrait-editor-previews p { margin: 0 0 5px; font-weight: 600; }
+.portrait-preview-square {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid #b9a78d;
+  border-radius: 12px;
+  background: #eee5d6;
+  color: #534737;
+  font-size: 2rem;
+}
+.portrait-preview-square img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.portrait-preview-square .portrait-preview-default { object-fit: contain; }
+.portrait-preview-placeholder { font-size: .84rem; }
+.portrait-editor-status { min-height: 1.3em; margin: 8px 0 0; }
+.portrait-editor-actions { flex-wrap: wrap; }
+[data-portrait-error]:not([hidden]) { margin: 6px 0 0; overflow-wrap: anywhere; }

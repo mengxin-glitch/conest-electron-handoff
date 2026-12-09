@@ -1,0 +1,77 @@
+import type {ModelPreset} from '@/types/models';
+
+export const MODEL_PRESETS: readonly ModelPreset[] = [
+  {
+    id: 'openai',
+    label: 'OpenAI',
+    baseUrl: 'https://api.openai.com/v1',
+    models: ['gpt-4o-mini', 'gpt-4o', 'gpt-4.1-mini', 'gpt-4.1'],
+    authMode: 'bearer',
+  },
+  {
+    id: 'deepseek',
+    label: 'DeepSeek',
+    baseUrl: 'https://api.deepseek.com/v1',
+    models: ['deepseek-chat', 'deepseek-reasoner'],
+    authMode: 'bearer',
+  },
+  {
+    id: 'qwen',
+    label: '通义千问（DashScope）',
+    baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
+    models: ['qwen-plus', 'qwen-turbo', 'qwen-max'],
+    authMode: 'bearer',
+  },
+  {
+    id: 'zhipu',
+    label: '智谱 GLM',
+    baseUrl: 'https://open.bigmodel.cn/api/paas/v4',
+    models: ['glm-4-flash', 'glm-4-air', 'glm-4-plus'],
+    authMode: 'bearer',
+  },
+  {
+    id: 'moonshot',
+    label: 'Moonshot（Kimi）',
+    baseUrl: 'https://api.moonshot.cn/v1',
+    models: ['moonshot-v1-8k', 'moonshot-v1-32k', 'moonshot-v1-128k'],
+    authMode: 'bearer',
+  },
+  {
+    id: 'siliconflow',
+    label: '硅基流动',
+    baseUrl: 'https://api.siliconflow.cn/v1',
+    models: ['Qwen/Qwen2.5-7B-Instruct', 'deepseek-ai/DeepSeek-V3', 'deepseek-ai/DeepSeek-R1'],
+    authMode: 'bearer',
+  },
+  {
+    id: 'gemini',
+    label: 'Google Gemini（OpenAI 兼容）',
+    baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai/',
+    models: ['gemini-2.0-flash', 'gemini-2.0-flash-lite', 'gemini-1.5-flash'],
+    authMode: 'bearer',
+  },
+  {
+    id: 'ollama',
+    label: '本机 Ollama',
+    baseUrl: 'http://127.0.0.1:11434/v1',
+    models: [],
+    authMode: 'none',
+    placeholder: '例如 qwen2.5:7b（先用 ollama list 查看已安装模型）',
+  },
+  {
+    id: 'lmstudio',
+    label: '本机 LM Studio',
+    baseUrl: 'http://127.0.0.1:1234/v1',
+    models: [],
+    authMode: 'none',
+    placeholder: '填写 LM Studio 本地服务加载的模型 ID',
+  },
+  {
+    id: 'custom',
+    label: '自定义 OpenAI 兼容接口',
+    baseUrl: '',
+    models: [],
+    authMode: 'bearer',
+    placeholder: '填写兼容 OpenAI Chat Completions 的模型名称',
+  },
+];

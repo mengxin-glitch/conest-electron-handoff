@@ -1,0 +1,61 @@
+:root {
+  color-scheme: light;
+  font: 16px/1.5 system-ui, sans-serif;
+  color: #22352e;
+  background: #f3f1e9;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+main { width: min(100% - 1.5rem, 42rem); margin: 1.5rem auto; }
+h1, h2, p { margin: 0 0 .6rem; }
+h1 { font-size: 1.7rem; }
+h2 { font-size: 1.15rem; }
+.eyebrow, .scope { color: #52685c; font-size: .9rem; }
+section {
+  padding: 1rem;
+  margin-top: 1rem;
+  border: 1px solid #d7d9cb;
+  border-radius: 1rem;
+  background: #fffdf7;
+}
+form, .actions { display: flex; flex-wrap: wrap; gap: .55rem; }
+form label { width: 100%; }
+input, textarea, button { font: inherit; }
+input, textarea {
+  width: 100%;
+  padding: .6rem;
+  border: 1px solid #9eaea0;
+  border-radius: .5rem;
+  background: #fff;
+  color: inherit;
+}
+textarea { resize: vertical; }
+button, a { touch-action: manipulation; }
+button {
+  padding: .55rem .75rem;
+  border: 1px solid #275747;
+  border-radius: .5rem;
+  color: #fff;
+  background: #275747;
+}
+button.quiet { color: #275747; background: transparent; }
+button:disabled { opacity: .65; }
+:focus-visible { outline: 3px solid #9a651e; outline-offset: 3px; }
+a { color: #245748; }
+#pair-code, #phone-link { overflow-wrap: anywhere; }
+#messages { max-height: 24rem; overflow: auto; list-style: none; padding: 0; margin: .65rem 0; }
+#messages li {
+  width: fit-content;
+  max-width: 90%;
+  margin: .35rem auto .35rem 0;
+  padding: .5rem .7rem;
+  background: #e5eee4;
+  border-radius: .7rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#messages li.user { margin-left: auto; margin-right: 0; background: #f7e7d3; }
+#messages li.empty { margin: .3rem 0; background: transparent; }
+#messages small { display: block; color: #455d52; }
+#receipt, #notice { margin-top: .6rem; min-height: 1.4rem; color: #545b49; }

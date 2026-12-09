@@ -1,0 +1,13 @@
+import {Studio} from '../core/service.mjs';
+import {fakeVault} from './fake-vault.mjs';
+import {mockPages,manual,address} from './web-study-fixture.mjs';
+const [directory,phase]=process.argv.slice(2);
+let at=Date.parse('2026-11-04T08:59:00+08:00');
+const vault=fakeVault(),studio=new Studio({directory,vault,now:()=>at,autoEnrollNewWithdrawals:true,model:()=>{throw Error('must not call');}});
+vault.bind(studio.db);const r=studio.saveRole({name:'合成计划'}),plans=studio.readingPlans;plans.start();
+plans.configure({roleId:r.id,expectedVersion:0,urls:[address],times:['09:00'],dailyLimit:1,enabled:true});
+if(phase==='after-claim')studio.webStudy.readPlanned=()=>process.exit(82);
+mockPages(()=>{if(phase==='after-http')process.exit(82);return {body:manual()};});
+at+=60000;await plans.tick();
+if(phase==='after-commit')process.exit(82);
+throw Error('exit boundary not reached');

@@ -1,0 +1,7 @@
+{
+  "id": "garden",
+  "name": "浇花插件",
+  "apiVersion": 1,
+  "entry": "index.js",
+  "capabilities": ["state.read", "action.submit"]
+}

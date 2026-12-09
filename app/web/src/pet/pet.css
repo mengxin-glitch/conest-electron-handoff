@@ -1,0 +1,13 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body.pet-body {
+  margin: 0;
+  padding: 4px;
+  background: transparent;
+  overflow: hidden;
+}

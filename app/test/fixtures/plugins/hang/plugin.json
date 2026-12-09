@@ -1,0 +1,6 @@
+{
+  "id": "hang",
+  "name": "卡死插件",
+  "apiVersion": 1,
+  "entry": "index.js"
+}

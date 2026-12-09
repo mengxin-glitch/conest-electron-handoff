@@ -1,0 +1,109 @@
+/* A second arrangement for a roomy window; no DOM is replaced on resize. */
+body[data-skin="residence"] .lamplight-panorama-tag { display: none; }
+body[data-theme="lamplight"][data-skin="residence"] .lamplight-group .lamplight-hero-art .residence-room-drawing {
+  display: block;
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
+@media (min-width: 1180px) and (min-height: 640px) {
+  body[data-theme="lamplight"][data-skin="residence"][data-lamplight-layout="panorama"] {
+    --ll-rail: clamp(195px, 8.65vw, 216px);
+    --res-canvas: 2040px;
+  }
+  body[data-theme="lamplight"][data-skin="residence"][data-lamplight-layout="panorama"] main {
+    width: min(calc(100% - var(--ll-rail)), var(--res-canvas));
+    max-width: var(--res-canvas);
+    margin-inline-start: max(var(--ll-rail), calc((100% + var(--ll-rail) - var(--res-canvas)) / 2));
+    padding-inline: clamp(22px, 2.1vw, 44px);
+  }
+
+  body[data-skin="residence"][data-lamplight-layout="panorama"] .lamplight-group.page-content:has(> .lamplight-layout):not(:has(> .simulation-panel, > .wide-note)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(268px, 23%, 420px);
+    grid-template-rows: auto auto minmax(230px, 1fr);
+    grid-template-areas: 'arrival company' 'switcher company' 'letters company';
+    gap: 10px clamp(14px, 1.55vw, 25px);
+    align-items: stretch;
+  }
+  body[data-skin="residence"][data-lamplight-layout="panorama"] .lamplight-group.page-content:has(> .lamplight-layout):not(:has(> .simulation-panel, > .wide-note)) > .lamplight-layout { display: contents; }
+  body[data-skin="residence"][data-lamplight-layout="panorama"] .lamplight-group.page-content:has(> .lamplight-layout):not(:has(> .simulation-panel, > .wide-note)) > .lamplight-hero { grid-area: arrival; }
+  body[data-skin="residence"][data-lamplight-layout="panorama"] .lamplight-group.page-content:has(> .lamplight-layout):not(:has(> .simulation-panel, > .wide-note)) > .lamplight-toolbar { grid-area: switcher; }
+  body[data-skin="residence"][data-lamplight-layout="panorama"] .lamplight-group.page-content:has(> .lamplight-layout):not(:has(> .simulation-panel, > .wide-note)) .lamplight-layout > .group-conversation { grid-area: letters; }
+  body[data-skin="residence"][data-lamplight-layout="panorama"] .lamplight-group.page-content:has(> .lamplight-layout):not(:has(> .simulation-panel, > .wide-note)) .lamplight-layout > .lamplight-side {
+    grid-area: company;
+    align-self: stretch;
+    min-width: 0;
+    min-height: 0;
+    padding: 0 0 2px 11px;
+    border-inline-start: 1px solid var(--res-line);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #9fa28c transparent;
+  }
+  body[data-skin="residence"][data-lamplight-layout="panorama"] .lamplight-group .lamplight-panorama-tag {
+    display: inline-block;
+    margin-inline-start: 7px;
+    padding-inline-start: 9px;
+    border-inline-start: 1px solid #baae99;
+    color: var(--res-muted);
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  body[data-skin="residence"][data-lamplight-layout="panorama"] .lamplight-group .lamplight-hero {
+    min-height: clamp(124px, 12.4vh, 172px);
+  }
+  body[data-skin="residence"][data-lamplight-layout="panorama"] .lamplight-group .lamplight-hero-art { width: 43%; }
+  body[data-skin="residence"][data-lamplight-layout="panorama"] .lamplight-group .lamplight-transcript {
+    width: min(100%, 1000px);
+    max-width: 1000px;
+    margin-inline: auto;
+  }
+  body[data-skin="residence"][data-lamplight-layout="panorama"] .lamplight-group .group-history[data-group-history] {
+    padding-inline: clamp(12px, 2vw, 40px);
+  }
+  body[data-skin="residence"][data-lamplight-layout="panorama"] .lamplight-composer > :is(textarea, .lamplight-compose-bar, .lamplight-send-state) {
+    width: min(100%, 1000px);
+    margin-inline: auto;
+  }
+  body[data-skin="residence"][data-lamplight-layout="panorama"] .lamplight-side .lamplight-member {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    min-height: 56px;
+    padding-block: 6px;
+  }
+  body[data-skin="residence"][data-lamplight-layout="panorama"] .lamplight-side .lamplight-member .lamplight-avatar { width: 37px; height: 37px; }
+  body[data-skin="residence"][data-lamplight-layout="panorama"] .lamplight-member-copy strong { font-size: 14px; }
+  body[data-skin="residence"][data-lamplight-layout="panorama"] .lamplight-member-copy small { font-size: 11px; }
+  body[data-skin="residence"][data-lamplight-layout="panorama"] .lamplight-members h3 { font-size: 18px; }
+
+  /* Keep correspondence and memory at a sensible reading measure. */
+  body[data-skin="residence"][data-lamplight-layout="panorama"][data-page="chat"] [data-chat-scope] {
+    width: min(100%, 1320px);
+    margin-inline: auto;
+  }
+  body[data-skin="residence"][data-lamplight-layout="panorama"][data-page="memory"] #content > .page-content {
+    width: min(100%, 1200px);
+    margin-inline: auto;
+  }
+}
+
+@media (min-width: 1500px) and (min-height: 660px) {
+  body[data-skin="residence"][data-lamplight-layout="panorama"][data-page="family"] [data-family-view]:has(> .home-room + .home-conversation):not(:has(> .wide-note)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+    align-items: start;
+    gap: 15px clamp(14px, 1.5vw, 23px);
+  }
+  body[data-skin="residence"][data-lamplight-layout="panorama"][data-page="family"] [data-family-view]:has(> .home-room + .home-conversation):not(:has(> .wide-note)) > * { grid-column: 1 / -1; }
+  body[data-skin="residence"][data-lamplight-layout="panorama"][data-page="family"] [data-family-view]:has(> .home-room + .home-conversation):not(:has(> .wide-note)) > .home-room { grid-column: 1; grid-row: 1; margin: 0; }
+  body[data-skin="residence"][data-lamplight-layout="panorama"][data-page="family"] [data-family-view]:has(> .home-room + .home-conversation):not(:has(> .wide-note)) > .home-conversation { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; }
+  body[data-skin="residence"][data-lamplight-layout="panorama"][data-page="family"] [data-family-view]:has(> .home-room + .home-conversation):not(:has(> .wide-note)) > .family-notebook { grid-column: 1; grid-row: 2; margin: 0; }
+  body[data-skin="residence"][data-lamplight-layout="panorama"][data-page="family"] [data-family-view]:has(> .home-room + .home-conversation):not(:has(> .wide-note)) > .home-window-tools { grid-column: 1; grid-row: 3; margin: 0; }
+  body[data-skin="residence"][data-lamplight-layout="panorama"][data-page="family"] .home-conversation .family-log {
+    min-height: clamp(150px, 24vh, 345px);
+    max-height: min(42vh, 500px);
+  }
+}

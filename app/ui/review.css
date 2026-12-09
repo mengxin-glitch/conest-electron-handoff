@@ -1,0 +1,304 @@
+/* The original house theme remains the base of the review and legacy windows. */
+body[data-review='true'] [hidden] {
+  display: none !important;
+}
+
+body[data-review='true'] .top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+body[data-review='true'] :is(.review-onboarding, .review-chat-setup) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  background: #eef4e9;
+}
+
+body[data-review='true'] .review-onboarding button {
+  flex: none;
+}
+
+body[data-review='true'] .review-family-model-options button + button {
+  margin-inline-start: 4px;
+}
+
+body[data-review='true'] .review-chat-setup {
+  margin: 0 0 9px;
+}
+
+.friend-model-mode {
+  margin-block: 9px;
+}
+.friend-model-mode strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--home-ink);
+}
+.friend-model-privacy,
+.friend-chat-mode {
+  line-height: 1.55;
+}
+.friend-chat-mode {
+  padding-block: 2px 6px;
+  font-size: 12px;
+}
+
+body[data-friend='true'][data-page='chat'] #model-status {
+  display: none;
+}
+.friend-chat-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+.friend-chat-layout .messages {
+  height: clamp(170px, calc(100dvh - 438px), 980px);
+  min-height: 0;
+  padding: 17px 20px;
+  gap: 14px;
+}
+.friend-chat-layout .composer {
+  padding: 12px 14px;
+}
+.friend-chat-layout .composer textarea {
+  min-height: 56px;
+}
+body[data-friend='true'][data-page='chat'] .page-content > .toolbar {
+  margin: 8px 0;
+}
+@media (max-height: 720px) {
+  body[data-friend='true'][data-page='chat'] main {
+    padding-block: 12px 16px;
+  }
+  body[data-friend='true'][data-page='chat'] .topbar {
+    margin-bottom: 9px;
+  }
+}
+.friend-settings-grid {
+  grid-template-columns: minmax(0, 1fr);
+  width: min(100%, 760px);
+}
+.friend-settings-form .friend-model-mode {
+  margin-bottom: 8px;
+}
+.friend-model-advanced > summary {
+  margin: 4px 0;
+}
+.friend-model-advanced .friend-disclosure__body {
+  gap: 0;
+}
+.friend-preferences {
+  display: grid;
+  gap: 9px;
+  width: min(100%, 660px);
+}
+.friend-preferences__link {
+  display: grid;
+  gap: 4px;
+  padding: 14px 18px;
+  border: 1px solid var(--home-border);
+  border-radius: 11px;
+  background: var(--home-paper);
+  color: #28483b;
+  font-size: 15px;
+  font-weight: 650;
+  text-align: left;
+}
+.friend-preferences__link small {
+  color: #53675b;
+  font-weight: 400;
+  font-size: 12px;
+}
+.friend-disclosure > summary {
+  width: max-content;
+  max-width: 100%;
+  cursor: pointer;
+  color: var(--home-ink);
+  font-size: 13px;
+  line-height: 1.4;
+  padding: 5px 0;
+}
+.friend-chat-options {
+  margin-bottom: 10px;
+  padding: 4px 12px;
+  border: 1px solid var(--home-border);
+  border-radius: 10px;
+  background: var(--home-paper);
+}
+.friend-disclosure__body {
+  display: grid;
+  gap: 8px;
+  padding: 7px 0;
+}
+.friend-chat-options .core-turn-card {
+  border: 1px solid var(--home-border);
+  border-radius: 10px;
+}
+.friend-turn-hint {
+  margin: 0 0 9px;
+  padding: 8px 12px;
+  background: #f7eed9;
+  color: #75502d;
+  font-size: 13px;
+  border-radius: 8px;
+}
+.friend-message-actions {
+  margin-top: 3px;
+}
+.friend-message-actions > summary {
+  padding: 3px 0;
+  font-size: 11px;
+  color: #53675b;
+}
+.friend-message-actions[open] {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+.friend-composer-options {
+  max-width: 100%;
+}
+.friend-composer-options > summary {
+  padding: 8px 0;
+}
+.friend-composer-options .memory-choice {
+  max-width: 550px;
+  margin-top: 4px;
+}
+.friend-chat-layout .composer-footer {
+  align-items: flex-start;
+  gap: 8px;
+}
+.friend-chat-layout .composer-right {
+  display: flex;
+  gap: 5px;
+}
+body[data-friend='true'] .home-seat > .home-person {
+  display: flex;
+}
+body[data-friend='true'] .home-seat > .home-person:hover {
+  border-color: var(--portrait-edge);
+}
+.friend-group-link {
+  margin-inline-start: auto;
+}
+.friend-qq-form {
+  display: grid;
+  gap: 2px;
+  margin-top: 8px;
+}
+.friend-qq-inbox {
+  margin-top: 10px;
+  border-top: 1px solid var(--home-border);
+  padding-top: 8px;
+}
+.friend-qq-row,
+.friend-journal-item {
+  padding: 7px 0;
+  border-bottom: 1px dashed var(--home-border);
+}
+.friend-qq-row p,
+.friend-journal-item p {
+  margin: 3px 0;
+}
+.friend-journal-day {
+  margin-top: 6px;
+}
+.friend-journal-day h3 {
+  margin-bottom: 2px;
+  font-size: 14px;
+}
+.friend-activities-body {
+  display: grid;
+  gap: 2px;
+  margin-top: 5px;
+}
+
+body[data-review='true'] .review-works .story-card {
+  border: 1px solid var(--home-border);
+  border-radius: 14px;
+  background: var(--home-paper);
+}
+
+body[data-review='true'] :is([data-review-model-form], [data-review-role]) .card-footer {
+  flex-wrap: wrap;
+}
+
+body[data-review='true'] :is([data-review-model-field], [data-review-role-select], [data-review-conversation-select]) {
+  max-width: 100%;
+}
+
+body[data-review='true'] :is([data-review-backup-result], [data-review-memory-source-body], .core-turn-result) {
+  overflow-wrap: anywhere;
+}
+
+body[data-review='true'] [data-review-memory-source-body] {
+  max-height: 50vh;
+  overflow: auto;
+}
+
+.safe-bar {
+  position: sticky;
+  top: 0;
+  z-index: 80;
+  display: block;
+  padding: 10px 18px;
+  background: #8a4a1f;
+  color: #fff4e2;
+  font-size: 13px;
+  line-height: 1.5;
+  border-bottom: 3px solid #b3601f;
+  letter-spacing: 0.2px;
+}
+.safe-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  justify-content: space-between;
+}
+.safe-bar-text {
+  flex: 1 1 auto;
+}
+.safe-bar-exit {
+  flex: 0 0 auto;
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid #ffd9a8;
+  background: #f6e3c8;
+  color: #5a2c10;
+  font-size: 13px;
+  cursor: pointer;
+}
+.safe-bar-exit:hover {
+  background: #ffeacf;
+}
+.diag-box {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  width: min(720px, 80vw);
+  max-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  background: #fffaf0;
+  border: 1px solid #d8c4a4;
+  border-radius: 12px;
+  box-shadow: 0 18px 40px rgba(60, 40, 20, 0.22);
+  z-index: 120;
+}
+.diag-text {
+  flex: 1 1 auto;
+  min-height: 280px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  border: 1px solid #e2d3ba;
+  border-radius: 8px;
+  padding: 10px;
+  background: #fffdf7;
+  color: #3a2a18;
+}

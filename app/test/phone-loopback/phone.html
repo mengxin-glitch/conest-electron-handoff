@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>共栖 · 手机本机演练</title>
+  <link rel="stylesheet" href="/phone.css">
+  <script type="module" src="/phone.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">共栖 · 本机演练</p>
+      <h1 id="title">手机试用页</h1>
+      <p id="intro">在同一台电脑上的浏览器里模拟手机配对和聊天。演练会话使用合成角色与本机回复。</p>
+    </header>
+
+    <section id="gate">
+      <form id="login" hidden>
+        <label for="owner-key">控制台显示的本次控制码</label>
+        <input id="owner-key" type="password" required autocomplete="off" spellcheck="false">
+        <button>进入电脑控制页</button>
+      </form>
+      <form id="pair" hidden>
+        <label for="label">这台设备怎么称呼</label>
+        <input id="label" value="模拟手机" maxlength="40" required>
+        <label for="code">电脑显示的临时配对码</label>
+        <input id="code" maxlength="12" required autocomplete="off" spellcheck="false">
+        <button>请求配对</button>
+      </form>
+      <p id="waiting" role="status" hidden></p>
+    </section>
+
+    <section id="control" hidden aria-labelledby="control-title">
+      <h2 id="control-title">设备配对</h2>
+      <p id="device-status"></p>
+      <p id="phone-address" hidden><span id="phone-hint"></span> <a id="phone-link" target="_blank" rel="noopener">手机试用页</a></p>
+      <p id="pairing-info" hidden>临时配对码 <strong id="pair-code"></strong>，两分钟有效，只用一次。</p>
+      <div class="actions">
+        <button data-action="enable">开启手机试用</button>
+        <button data-action="issue">生成临时配对码</button>
+        <button data-action="approve">确认配对</button>
+        <button data-action="reject" class="quiet">拒绝</button>
+        <button data-action="revoke" class="quiet">撤销设备</button>
+        <button data-action="disable" class="quiet">停用手机试用</button>
+      </div>
+    </section>
+
+    <section id="chat" hidden aria-labelledby="role-name">
+      <h2 id="role-name">合成会话</h2>
+      <p class="scope">电脑页和手机试用页共用这条桌面会话。</p>
+      <ol id="messages" aria-label="最近的聊天"></ol>
+      <p id="receipt" role="status"></p>
+      <form id="send">
+        <label for="text">发一条文字</label>
+        <textarea id="text" maxlength="1200" rows="3" required></textarea>
+        <button id="send-button">发送</button>
+      </form>
+    </section>
+    <p id="notice" role="status"></p>
+  </main>
+</body>
+</html>

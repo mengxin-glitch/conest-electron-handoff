@@ -1,0 +1,41 @@
+appId: com.conest.desktop
+productName: CoNest
+copyright: CoNest Local-First Companion
+asar: true
+asarUnpack:
+  - "**/node_modules/sharp/**"
+  - "**/node_modules/@img/**"
+npmRebuild: false
+afterPack: ./scripts/verify-packaged-migrations.mjs
+directories:
+  output: ../release/electron-builder
+files:
+  - package.json
+  - core/**/*
+  - desktop/**/*
+  - local-ipc/**/*
+  - plugins/**/*
+  - trial/**/*
+  - ui/**/*
+  - web/dist/**/*
+  - node_modules/**/*
+  - "!test/**"
+  - "!scripts/**"
+  - "!web/src/**"
+  - "!web/node_modules/**"
+  - "!web/public/**"
+  - "!**/*.test.*"
+  - "!**/*.map"
+  - "!**/*.md"
+  - "!**/.env*"
+  - "!**/*.sqlite*"
+  - "!**/*.pem"
+  - "!**/*.key"
+win:
+  icon: desktop/assets/conest.ico
+  target:
+    - target: zip
+      arch:
+        - x64
+  artifactName: "CoNest-${version}-win-${arch}.${ext}"
+  signExecutable: false

@@ -1,0 +1,90 @@
+/* Append after the original home theme. */
+.daily-home-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 9px; }
+.daily-home-compact { padding: 8px 14px 3px; }
+.daily-home-actions button { min-height: 35px; font-weight: 600; }
+.daily-home-actions .daily-home-talk { background: #fffaf0; border-color: #adbbac; }
+.daily-home-actions .daily-home-talk:hover { background: #eaf0e5; }
+
+.daily-fold > summary { cursor: pointer; }
+.sidebar #nav [data-daily-nav-more] { color: #e0e9df; }
+.sidebar #nav [data-daily-nav-more] > summary {
+  border-radius: 9px; padding: 8px 9px; min-height: 36px; font-size: 13px;
+}
+.sidebar #nav [data-daily-nav-more] > summary:hover { background: #3b584b; }
+.sidebar #nav [data-daily-nav-more] > summary:focus-visible { outline: 2px solid #f5cd8a; outline-offset: -2px; }
+.sidebar #nav [data-daily-nav-more] .navigation-group { padding: 6px 0 4px 6px; }
+
+body[data-page="chat"] [data-chat-scope] { min-width: 0; }
+body[data-page="chat"] [data-chat-scope] > .toolbar { gap: 7px; margin: 0 0 9px; }
+body[data-page="chat"] [data-chat-scope] > .toolbar > select { min-width: 0; max-width: 100%; }
+body[data-page="chat"] [data-chat-scope] > .toolbar .daily-fold { position: relative; }
+body[data-page="chat"] [data-chat-scope] .daily-fold > summary {
+  padding: 7px 10px; border: 1px solid #c7d4c7; border-radius: 9px;
+  color: #305346; background: #f7f8f0; font-size: 12px;
+}
+body[data-page="chat"] [data-chat-scope] .daily-fold > summary:hover { background: #e8efe4; }
+body[data-page="chat"] [data-chat-scope] > .toolbar .daily-fold[open] { flex: 1 1 100%; }
+body[data-page="chat"] [data-chat-scope] > .toolbar .daily-fold[open] > summary { width: fit-content; }
+body[data-page="chat"] [data-chat-scope] > .toolbar .daily-fold > :not(summary) { margin-top: 6px; }
+body[data-page="chat"] [data-chat-scope] > .toolbar .notes-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 8px; }
+body[data-page="chat"] [data-chat-scope] > .toolbar .card { padding: 10px 13px; }
+
+body[data-page="chat"] .chat-layout { display: block; }
+body[data-page="chat"] .chat-box { display: flex; flex-direction: column; min-width: 0; }
+body[data-page="chat"] .chat-box .story-card { flex: none; padding: 7px 15px; }
+body[data-page="chat"] .story-card summary span { white-space: normal; }
+body[data-page="chat"] .story-card-body { max-height: 28vh; overflow: auto; overscroll-behavior: contain; }
+body[data-page="chat"] [data-daily-chat-history] {
+  min-height: 110px; height: clamp(160px, 42dvh, 620px); max-height: none;
+  flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-gutter: stable; padding: 13px clamp(10px, 3vw, 27px); background: #faf8f1;
+}
+body[data-page="chat"] [data-daily-chat-history]:focus-visible { outline: 2px solid #6d9781; outline-offset: -3px; }
+body[data-page="chat"] .chat-box .message {
+  width: fit-content; max-width: min(87%, 68ch); margin-bottom: 13px; overflow-wrap: anywhere;
+}
+body[data-page="chat"] .chat-box .message.user { margin-left: auto; }
+body[data-page="chat"] .chat-box .message.assistant { margin-right: auto; }
+body[data-page="chat"] .chat-box .message.assistant > p { background: #fffdf8; border: 1px solid #e5e2d5; }
+body[data-page="chat"] .chat-box .message > p { text-align: left; border-radius: 14px; margin-block: 4px 2px; }
+body[data-page="chat"] .chat-box .message.user > p { background: #e0ebdf; border: 1px solid #ccddcc; border-bottom-right-radius: 5px; }
+body[data-page="chat"] .chat-box .message.assistant > p { border-bottom-left-radius: 5px; }
+body[data-page="chat"] .chat-box .composer { flex: none; min-width: 0; padding: 9px 12px; background: #f4f6ee; }
+body[data-page="chat"] [data-daily-chat-input] {
+  display: block; min-height: 58px; max-height: min(30vh, 240px); padding: 9px 11px; background: #fffefa;
+}
+body[data-page="chat"] [data-daily-chat-input]:focus-visible { outline: 2px solid #62917b; outline-offset: -2px; }
+body[data-page="chat"] .composer .attachments:empty { display: none; }
+body[data-page="chat"] .composer-footer { display: flex; flex-wrap: wrap; align-items: start; gap: 6px 9px; }
+body[data-page="chat"] .composer-footer [data-daily-chat-options][open] { flex: 1 1 100%; }
+body[data-page="chat"] [data-daily-chat-options] > summary { width: fit-content; }
+body[data-page="chat"] [data-daily-chat-options] .daily-fold-body { margin-top: 6px; padding: 2px 8px; }
+body[data-page="chat"] .daily-chat-shortcuts { align-self: center; font-size: 11px; }
+.daily-chat-send-actions { display: flex; gap: 6px; margin-left: auto; }
+.daily-chat-send-actions button { min-height: 36px; min-width: 54px; padding: 6px 13px; }
+.daily-chat-recovery { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 10px; padding-top: 5px; font-size: 12px; }
+.daily-chat-recovery:empty { display: none; }
+.daily-chat-recovery button { padding: 4px 8px; font-size: 12px; }
+
+@media (min-width: 761px) and (min-height: 520px) {
+  body[data-page="chat"] main:has(.chat-layout) {
+    display: flex; flex-direction: column; height: 100dvh; padding-bottom: 16px;
+  }
+  body[data-page="chat"] main:has(.chat-layout) > .topbar { flex: none; margin-bottom: 10px; }
+  body[data-page="chat"] #content:has(.chat-layout),
+  body[data-page="chat"] [data-chat-scope]:has(.chat-layout),
+  body[data-page="chat"] .chat-layout, body[data-page="chat"] .chat-box {
+    display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0;
+  }
+  body[data-page="chat"] [data-chat-scope] > .toolbar { flex: none; }
+  body[data-page="chat"] [data-daily-chat-history] { height: auto; }
+}
+@media (max-width: 760px) {
+  .sidebar #nav { flex-wrap: wrap; gap: 3px 7px; }
+  .sidebar #nav .navigation-group { flex-wrap: wrap; }
+  .sidebar #nav button { padding-inline: 6px; }
+  .sidebar #nav .navigation-icon { width: 19px; }
+  .sidebar #nav [data-daily-nav-more][open] { flex: 1 1 100%; }
+  .sidebar #nav [data-daily-nav-more] .navigation-group { padding: 0 0 3px 7px; }
+  body[data-page="chat"] .chat-box .message { max-width: 94%; }
+}

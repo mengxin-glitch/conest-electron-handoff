@@ -1,0 +1,401 @@
+/* Residence interiors. Append after lamplight.css and before panorama.css. */
+body[data-skin="residence"][data-theme="lamplight"] :is([data-chat-scope], .lamplight-group),
+body[data-skin="residence"][data-theme="lamplight"][data-page="memory"] #content {
+  --res-rule-strong: #8c9285;
+  --res-reply: #e8eee4;
+  --res-marginal: #f3e9e1;
+  color: var(--res-ink);
+}
+body[data-skin="residence"][data-theme="lamplight"] :is([data-chat-scope], .lamplight-group) :is(button, summary, select, textarea, input, a, [tabindex="0"]):focus-visible,
+body[data-skin="residence"][data-theme="lamplight"][data-page="memory"] #content :is(button, summary, select, textarea, input, a, [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--res-green);
+}
+body[data-skin="residence"][data-theme="lamplight"] :is([data-chat-scope], .lamplight-group) :is(textarea, [data-daily-chat-history], [data-group-history]):focus-visible {
+  outline-offset: -3px;
+}
+body[data-skin="residence"][data-theme="lamplight"] :is([data-chat-scope], .lamplight-group) button.primary,
+body[data-skin="residence"][data-theme="lamplight"][data-page="memory"] #content button.primary {
+  border-color: var(--res-green);
+  border-radius: 3px;
+  background: var(--res-green);
+  color: var(--res-sheet);
+  box-shadow: none;
+}
+body[data-skin="residence"][data-theme="lamplight"] :is([data-chat-scope], .lamplight-group) button.primary:not(:disabled):hover,
+body[data-skin="residence"][data-theme="lamplight"][data-page="memory"] #content button.primary:not(:disabled):hover {
+  background: var(--res-ink);
+}
+body[data-skin="residence"][data-theme="lamplight"] :is([data-chat-scope], .lamplight-group) textarea::placeholder {
+  color: var(--res-muted);
+  opacity: 1;
+}
+body[data-skin="residence"][data-theme="lamplight"]:is([data-page="chat"], [data-page="groups"]) #notice:not(:empty) {
+  border-color: var(--res-line);
+  border-inline-start-color: var(--res-green);
+  border-radius: 3px;
+  color: var(--res-ink);
+  background: var(--res-sheet);
+}
+body[data-skin="residence"][data-theme="lamplight"]:is([data-page="chat"], [data-page="groups"]) #notice.error:not(:empty) {
+  border-inline-start-color: var(--res-accent);
+  color: var(--res-accent);
+  background: #f3e9e1;
+}
+
+/* Private correspondence. Keep the existing scroll and composer geometry. */
+body[data-skin="residence"][data-theme="lamplight"][data-page="chat"] .chat-box {
+  border-color: var(--res-line);
+  border-radius: 4px;
+  background: var(--res-sheet);
+  box-shadow: none;
+}
+body[data-skin="residence"][data-theme="lamplight"][data-page="chat"] :is(.chat-box .story-card, [data-chat-scope] .notes-side .card) {
+  border-color: var(--res-line);
+  border-radius: 0;
+  background: var(--res-sheet);
+  box-shadow: none;
+}
+body[data-skin="residence"][data-theme="lamplight"][data-page="chat"] .story-card summary strong {
+  color: var(--res-ink);
+  font-family: var(--res-serif);
+}
+body[data-skin="residence"][data-theme="lamplight"][data-page="chat"] [data-daily-chat-history] {
+  background: var(--res-paper);
+  scrollbar-color: #8c9285 var(--res-paper);
+}
+body[data-skin="residence"][data-theme="lamplight"][data-page="chat"] .chat-box .message small {
+  color: var(--res-muted);
+  font-size: 12px;
+}
+body[data-skin="residence"][data-theme="lamplight"][data-page="chat"] .chat-box .message.user {
+  text-align: end;
+}
+body[data-skin="residence"][data-theme="lamplight"][data-page="chat"] .chat-box .message > p {
+  border-radius: 3px;
+  box-shadow: none;
+  color: var(--res-ink);
+  font-size: 15px;
+  line-height: 1.7;
+  text-align: start;
+}
+body[data-skin="residence"][data-theme="lamplight"][data-page="chat"] .chat-box .message.assistant > p {
+  border-color: var(--res-line);
+  border-inline-start: 2px solid var(--res-accent);
+  background: var(--res-sheet);
+}
+body[data-skin="residence"][data-theme="lamplight"][data-page="chat"] .chat-box .message.user > p {
+  border-color: #c6d0c4;
+  border-inline-end: 2px solid var(--res-green);
+  background: var(--res-reply, #e8eee4);
+  color: var(--res-ink);
+}
+body[data-skin="residence"][data-theme="lamplight"][data-page="chat"] .chat-box .composer {
+  border-color: var(--res-line);
+  background: var(--res-sheet);
+  box-shadow: none;
+}
+body[data-skin="residence"][data-theme="lamplight"][data-page="chat"] [data-chat-scope] :is(.daily-fold > summary, .recall-toggle, .daily-chat-recovery button, .daily-chat-send-actions button:not(.primary)) {
+  border-color: var(--res-line);
+  border-radius: 3px;
+  color: var(--res-green);
+  background: var(--res-sheet);
+}
+body[data-skin="residence"][data-theme="lamplight"][data-page="chat"] [data-chat-scope] :is(.daily-fold > summary, .recall-toggle, .daily-chat-recovery button, .daily-chat-send-actions button:not(.primary)):hover {
+  background: var(--res-paper);
+}
+body[data-skin="residence"][data-theme="lamplight"][data-page="chat"] :is([data-daily-chat-input], [data-chat-scope] .toolbar select) {
+  border-color: #8c9285;
+  border-radius: 3px;
+  background: var(--res-sheet);
+  color: var(--res-ink);
+}
+body[data-skin="residence"][data-theme="lamplight"][data-page="chat"] [data-daily-chat-input] {
+  font-size: 14px;
+  line-height: 1.45;
+}
+body[data-skin="residence"][data-theme="lamplight"][data-page="chat"] :is([data-chat-scope] .muted, .chat-box .daily-chat-shortcuts) {
+  color: var(--res-muted);
+}
+
+/* Shared room. Paper header, conversation and companion index. */
+body[data-skin="residence"][data-theme="lamplight"] .lamplight-group .lamplight-hero {
+  border-color: var(--res-line);
+  border-radius: 4px;
+  background: var(--res-sheet);
+  color: var(--res-ink);
+  box-shadow: none;
+}
+body[data-skin="residence"][data-theme="lamplight"] .lamplight-group .lamplight-hero::before {
+  content: none;
+}
+body[data-skin="residence"][data-theme="lamplight"] .lamplight-group .lamplight-hero-art {
+  background: none;
+  mask-image: none;
+}
+body[data-skin="residence"][data-theme="lamplight"] .lamplight-group .lamplight-kicker {
+  color: var(--res-accent);
+  letter-spacing: .08em;
+}
+body[data-skin="residence"][data-theme="lamplight"] .lamplight-group .lamplight-kicker::before {
+  width: 18px;
+  height: 1px;
+  flex-basis: 18px;
+  border: 0;
+  background: currentColor;
+  box-shadow: none;
+  transform: none;
+}
+body[data-skin="residence"][data-theme="lamplight"] .lamplight-group .lamplight-hero h2 {
+  color: var(--res-ink);
+  font-family: var(--res-serif);
+}
+body[data-skin="residence"][data-theme="lamplight"] .lamplight-group :is(.lamplight-hero p, .lamplight-chat-head small, .lamplight-date, .lamplight-keyhint, .lamplight-group-caption, .lamplight-members > small, .lamplight-member-copy small, .lamplight-shares p, .lamplight-shares summary small, .lamplight-message-head time, .group-turn-note, .lamplight-state) {
+  color: var(--res-muted);
+}
+body[data-skin="residence"][data-theme="lamplight"] .lamplight-group .lamplight-badge {
+  border-color: var(--res-line);
+  border-radius: 2px;
+  background: var(--res-paper);
+  color: var(--res-green);
+}
+body[data-skin="residence"][data-theme="lamplight"] .lamplight-group .lamplight-toolbar.toolbar {
+  border-color: var(--res-line);
+  border-radius: 3px;
+  background: var(--res-paper);
+}
+body[data-skin="residence"][data-theme="lamplight"] .lamplight-group :is(.lamplight-room-picker, .lamplight-compose-bar .form-row, .lamplight-compose-bar label) {
+  color: var(--res-muted);
+}
+body[data-skin="residence"][data-theme="lamplight"] .lamplight-group :is(.lamplight-room-picker select, .lamplight-compose-bar select, .lamplight-composer textarea) {
+  border-color: var(--res-rule-strong);
+  border-radius: 3px;
+  background: var(--res-sheet);
+  color: var(--res-ink);
+}
+body[data-skin="residence"][data-theme="lamplight"] .lamplight-group .group-conversation,
+body[data-skin="residence"][data-theme="lamplight"] .lamplight-group :is(.lamplight-group-empty, .simulation-panel) {
+  border-color: var(--res-line);
+  border-radius: 4px;
+  background: var(--res-sheet);
+  box-shadow: none;
+}
+body[data-skin="residence"][data-theme="lamplight"] .lamplight-group .lamplight-chat-head {
+  border-color: var(--res-line);
+  border-radius: 3px 3px 0 0;
+  background: var(--res-sheet);
+  color: var(--res-ink);
+}
+body[data-skin="residence"][data-theme="lamplight"] .lamplight-group :is(.lamplight-chat-head h3, .lamplight-members h3, .lamplight-shares summary) {
+  color: var(--res-ink);
+  font-family: var(--res-serif);
+}
+body[data-skin="residence"][data-theme="lamplight"] .lamplight-group :is(.lamplight-chat-head .lamplight-jump, .lamplight-room-menu > summary, .lamplight-menu-items button:not(.primary)) {
+  border-color: var(--res-line);
+  border-radius: 3px;
+  background: var(--res-sheet);
+  color: var(--res-green);
+}
+body[data-skin="residence"][data-theme="lamplight"] .lamplight-group :is(.lamplight-chat-head .lamplight-jump, .lamplight-room-menu > summary, .lamplight-menu-items button:not(.primary)):hover {
+  background: var(--res-paper);
+}
+body[data-skin="residence"][data-theme="lamplight"] .lamplight-group .group-history[data-group-history] {
+  background: var(--res-paper);
+  scrollbar-color: var(--res-rule-strong) var(--res-paper);
+}
+body[data-skin="residence"][data-theme="lamplight"] .lamplight-group .lamplight-date::before,
+body[data-skin="residence"][data-theme="lamplight"] .lamplight-group .lamplight-date::after {
+  border-top-color: var(--res-line);
+}
+body[data-skin="residence"][data-theme="lamplight"] .lamplight-group .lamplight-post .lamplight-bubble {
+  border-color: var(--res-line);
+  border-radius: 3px;
+  background: var(--res-sheet);
+  color: var(--res-ink);
+  box-shadow: none;
+  font-size: 14px;
+  line-height: 1.68;
+}
+body[data-skin="residence"][data-theme="lamplight"] .lamplight-group .lamplight-post.human[data-tone="me"] .lamplight-bubble {
+  border-color: #c6d0c4;
+  border-inline-end-color: var(--res-green);
+  background: var(--res-reply);
+}
+body[data-skin="residence"][data-theme="lamplight"] .lamplight-group .lamplight-post[data-retracted="true"] .lamplight-bubble {
+  border-color: var(--res-rule-strong);
+  border-style: dashed;
+  background: var(--res-paper);
+  color: var(--res-muted);
+}
+body[data-skin="residence"][data-theme="lamplight"] .lamplight-group .lamplight-message-head strong {
+  color: var(--res-green);
+}
+body[data-skin="residence"][data-theme="lamplight"] .lamplight-group .lamplight-message-head time {
+  font-size: 11px;
+}
+body[data-skin="residence"][data-theme="lamplight"] .lamplight-group :is(.lamplight-message-menu, .lamplight-member-menu) > summary {
+  border-radius: 3px;
+  color: var(--res-green);
+}
+body[data-skin="residence"][data-theme="lamplight"] .lamplight-group :is(.lamplight-message-menu, .lamplight-member-menu)[open] > summary,
+body[data-skin="residence"][data-theme="lamplight"] .lamplight-group :is(.lamplight-message-menu, .lamplight-member-menu) > summary:hover {
+  border-color: var(--res-line);
+  background: var(--res-reply);
+}
+body[data-skin="residence"][data-theme="lamplight"] .lamplight-group details[open] > .lamplight-menu-items {
+  border-color: var(--res-line);
+  border-radius: 3px;
+  background: var(--res-sheet);
+  box-shadow: none;
+}
+body[data-skin="residence"][data-theme="lamplight"] .lamplight-group .lamplight-side > :is(.lamplight-members, .lamplight-shares) {
+  border: 1px solid var(--res-line);
+  border-inline-start: 2px solid var(--res-accent);
+  border-radius: 3px;
+  background: var(--res-sheet);
+  box-shadow: none;
+}
+body[data-skin="residence"][data-theme="lamplight"] .lamplight-group :is(.lamplight-member, .lamplight-shares .group-share) {
+  border-color: var(--res-line);
+}
+body[data-skin="residence"][data-theme="lamplight"] .lamplight-group .lamplight-member-copy strong {
+  color: var(--res-ink);
+}
+body[data-skin="residence"][data-theme="lamplight"] .lamplight-group :is(.lamplight-members > small, .lamplight-member-copy small, .lamplight-shares summary small) {
+  font-size: 12px;
+}
+body[data-skin="residence"][data-theme="lamplight"] .lamplight-group .lamplight-shares summary::after {
+  color: var(--res-accent);
+}
+body[data-skin="residence"][data-theme="lamplight"] .lamplight-group .lamplight-side {
+  scrollbar-color: var(--res-rule-strong) transparent;
+}
+body[data-skin="residence"][data-theme="lamplight"] .lamplight-group .group-composer.lamplight-composer {
+  border-color: var(--res-line);
+  border-radius: 0 0 3px 3px;
+  background: var(--res-sheet);
+}
+body[data-skin="residence"][data-theme="lamplight"] .lamplight-group .lamplight-composer textarea {
+  font-size: 14px;
+}
+body[data-skin="residence"][data-theme="lamplight"] .lamplight-group .lamplight-send-state {
+  border-inline-start-color: var(--res-accent);
+  background: var(--res-marginal);
+  color: var(--res-accent);
+}
+body[data-skin="residence"][data-theme="lamplight"] .lamplight-group .group-conversation > .wide-note {
+  border-color: var(--res-line);
+  border-radius: 3px;
+  background: var(--res-paper);
+  color: var(--res-muted);
+}
+
+/* Memory shelf. One reading column with a ruled margin for the existing labels. */
+body[data-skin="residence"][data-theme="lamplight"][data-page="memory"] #content :is(.section-head h2, .section-head h3) {
+  color: var(--res-ink);
+  font-family: var(--res-serif);
+}
+body[data-skin="residence"][data-theme="lamplight"][data-page="memory"] #content > .page-content > .muted {
+  max-inline-size: 80ch;
+  color: var(--res-muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+body[data-skin="residence"][data-theme="lamplight"][data-page="memory"] .memory-list {
+  display: block;
+  padding: 0;
+  border: 1px solid var(--res-line);
+  border-inline-start: 2px solid var(--res-accent);
+  border-radius: 3px;
+  background: var(--res-sheet);
+}
+body[data-skin="residence"][data-theme="lamplight"][data-page="memory"] .memory-list > .empty {
+  padding: 22px;
+  color: var(--res-muted);
+  text-align: start;
+}
+body[data-skin="residence"][data-theme="lamplight"][data-page="memory"] .memory-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 5px;
+  min-width: 0;
+  padding: 15px clamp(12px, 2.8vw, 28px);
+  border: 0;
+  border-radius: 0;
+  background: var(--res-sheet);
+  box-shadow: none;
+}
+body[data-skin="residence"][data-theme="lamplight"][data-page="memory"] .memory-item + .memory-item {
+  border-block-start: 1px solid var(--res-line);
+}
+body[data-skin="residence"][data-theme="lamplight"][data-page="memory"] .memory-item.retracted {
+  background: var(--res-paper);
+}
+body[data-skin="residence"][data-theme="lamplight"][data-page="memory"] .memory-item > small:first-child {
+  margin: 0;
+  padding: 0 0 0 8px;
+  border-inline-start: 1px solid var(--res-line);
+  border-radius: 0;
+  background: none;
+  color: var(--res-green);
+  font-size: 12px;
+  line-height: 1.5;
+}
+body[data-skin="residence"][data-theme="lamplight"][data-page="memory"] .memory-item.retracted > small:first-child {
+  color: var(--res-accent);
+}
+body[data-skin="residence"][data-theme="lamplight"][data-page="memory"] .memory-item > p {
+  max-inline-size: 70ch;
+  color: var(--res-ink);
+  font-size: 15px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+}
+body[data-skin="residence"][data-theme="lamplight"][data-page="memory"] .memory-item > p.muted {
+  color: var(--res-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+body[data-skin="residence"][data-theme="lamplight"][data-page="memory"] .memory-item .actions {
+  gap: 5px 7px;
+  margin: 5px 0 0;
+}
+body[data-skin="residence"][data-theme="lamplight"][data-page="memory"] :is(.memory-item .actions button, #content > .page-content > .toolbar :is(button:not(.primary), select)) {
+  border-color: var(--res-line);
+  border-radius: 3px;
+  color: var(--res-green);
+  background: var(--res-sheet);
+}
+body[data-skin="residence"][data-theme="lamplight"][data-page="memory"] .memory-item .actions button {
+  padding: 5px 9px;
+  font-size: 12px;
+}
+body[data-skin="residence"][data-theme="lamplight"][data-page="memory"] :is(.memory-item .actions button, #content > .page-content > .toolbar button:not(.primary)):hover {
+  background: var(--res-reply, #e8eee4);
+}
+body[data-skin="residence"][data-theme="lamplight"][data-page="memory"] .memory-candidate-history {
+  border-color: var(--res-line);
+  border-radius: 3px;
+  background: var(--res-sheet);
+  box-shadow: none;
+}
+body[data-skin="residence"][data-theme="lamplight"][data-page="memory"] .memory-candidate-history > summary {
+  color: var(--res-ink);
+  font-family: var(--res-serif);
+  font-weight: 700;
+}
+@media (min-width: 761px) {
+  body[data-skin="residence"][data-theme="lamplight"][data-page="memory"] .memory-item {
+    grid-template-columns: minmax(95px, 14ch) minmax(0, 1fr);
+    column-gap: clamp(16px, 3vw, 34px);
+  }
+  body[data-skin="residence"][data-theme="lamplight"][data-page="memory"] .memory-item > :not(:first-child) {
+    grid-column: 2;
+  }
+}
+@media (forced-colors: active) {
+  body[data-skin="residence"][data-theme="lamplight"] :is([data-chat-scope], .lamplight-group) :is(button, summary, select, textarea, input, a, [tabindex="0"]):focus-visible,
+  body[data-skin="residence"][data-theme="lamplight"][data-page="memory"] #content :is(button, summary, select, textarea, input, a, [tabindex="0"]):focus-visible {
+    outline-color: Highlight;
+  }
+}
