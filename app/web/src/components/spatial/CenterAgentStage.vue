@@ -55,6 +55,8 @@ const memory = useMemoryStore();
 const theme = useThemeStore();
 
 const streamEl = ref<HTMLElement | null>(null);
+const composerEl = ref<HTMLTextAreaElement | null>(null);
+const privateTitle = ref<HTMLElement | null>(null);
 const copiedId = ref<string | null>(null);
 const likedIds = ref<Record<string, boolean>>({});
 
@@ -282,6 +284,15 @@ async function sendCurrent() {
   await chat.sendMessage();
 }
 
+async function openDailyChat() {
+  theme.activeModule = null;
+  theme.stageMode = 'private';
+  await nextTick();
+  const composer = composerEl.value;
+  if (composer && !composer.disabled) composer.focus();
+  else privateTitle.value?.focus();
+}
+
 async function handleKeydown(event: KeyboardEvent) {
   if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && event.keyCode !== 229) {
     event.preventDefault();
@@ -337,7 +348,7 @@ async function handleModuleDiscuss(text: string) {
           </div>
           <div class="presence-copy">
             <div class="row">
-              <strong class="stage-name">{{ studio.selectedRole.name }}</strong>
+              <strong ref="privateTitle" class="stage-name" tabindex="-1">{{ studio.selectedRole.name }}</strong>
               <span class="pill" :class="chat.conversation?.personaAllowed ? 'pill-ok' : 'pill-warn'">
                 <button
                   v-if="canWrite && chat.conversation && !originalTrial"
@@ -392,8 +403,9 @@ async function handleModuleDiscuss(text: string) {
         </template>
       </div>
 
-      <!-- Center Stage Mode Switch -->
-      <SegmentedControl v-model="stageMode" :options="stageOptions" class="stage-tabs" />
+      <div class="stage-tabs">
+        <SegmentedControl v-model="stageMode" :options="stageOptions" />
+      </div>
 
       <!-- Fused Inline Module Triggers + Right Wing Toggle -->
       <div class="module-dock">
@@ -495,7 +507,7 @@ async function handleModuleDiscuss(text: string) {
       </AnimatePresence>
 
       <!-- LIVING ROOM / SHARED SPACES MODE -->
-      <CompanionLifePane v-if="stageMode === 'today'" />
+      <CompanionLifePane v-if="stageMode === 'today'" @chat="openDailyChat" />
       <LivingEcosystemCanvas v-else-if="stageMode === 'living' || stageMode === 'groups'" :mode="stageMode" />
 
       <!-- PRIVATE AGENT LIVING STAGE -->
@@ -778,6 +790,7 @@ async function handleModuleDiscuss(text: string) {
                 </div>
 
                 <textarea
+                  ref="composerEl"
                   v-model="chat.draft"
                   rows="1"
                   class="omnibar-input"
@@ -879,6 +892,9 @@ async function handleModuleDiscuss(text: string) {
 .stage-name {
   font-size: 14.5px;
   font-weight: 660;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -1309,7 +1325,7 @@ async function handleModuleDiscuss(text: string) {
   }
 }
 
-@container (max-width: 500px) {
+@container (max-width: 740px) {
   .stage-topbar {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -1321,13 +1337,22 @@ async function handleModuleDiscuss(text: string) {
     grid-column: 1 / -1;
     grid-row: 2;
     justify-self: start;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .stage-tabs :deep(.segmented) {
+    flex-wrap: wrap;
+    max-width: 100%;
   }
 
   .module-dock {
     grid-column: 2;
     grid-row: 1;
   }
+}
 
+@container (max-width: 500px) {
   .spatial-meta {
     flex-wrap: wrap;
   }

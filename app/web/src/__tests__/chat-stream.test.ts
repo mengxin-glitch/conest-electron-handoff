@@ -232,7 +232,7 @@ describe('chat streaming & memory candidates store', () => {
     const {studio} = setup(invoke);
     const memory = useMemoryStore();
     await memory.inspectSource(first.id);
-    const pending = memory.retractSource(first.id);
+    const pending = memory.retractInspectedSource();
     expect(invoke).toHaveBeenCalledWith('memory.source.retract', {
       roleId: scope.roleId,
       room: scope.room,
@@ -245,6 +245,29 @@ describe('chat streaming & memory candidates store', () => {
     await pending;
     expect(memory.inspectedSource).toEqual(second);
     expect(invoke).not.toHaveBeenCalledWith('history', {roleId: scope.roleId, room: 'local:other'});
+  });
+
+  it('withdraws the inspected source in its own room while keeping the current private topic', async () => {
+    const source = {id: 'source-main-chat', body: original.content, kind: 'message', status: 'active', version: 1};
+    const invoke = vi.fn(async (action: string) => {
+      if (action === 'memory.source') return ok(source);
+      if (action === 'memory.source.retract') return ok(true);
+      return ok({roles: [{id: scope.roleId, name: '小鲸鱼', persona: ''}]});
+    });
+    const {studio} = setup(invoke);
+    const memory = useMemoryStore();
+    studio.selectRole(scope.roleId, 'local:walk');
+
+    await memory.inspectSource(source.id, scope.room);
+    expect(memory.inspectedSource).toEqual(source);
+    expect(await memory.retractInspectedSource()).toEqual({roleId: scope.roleId, room: scope.room});
+    expect(invoke).toHaveBeenCalledWith('memory.source.retract', {
+      roleId: scope.roleId,
+      room: scope.room,
+      id: source.id,
+    });
+    expect(memory.inspectedSource).toBeNull();
+    expect(studio.selectedRoom).toBe('local:walk');
   });
 
   it('reviews the pending proposal using the version and hash returned by the desktop host', async () => {

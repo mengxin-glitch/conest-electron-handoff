@@ -123,10 +123,9 @@ function openEditRole(role: RoleRecord) {
   editorOpen.value = true;
 }
 
-async function withdrawInspectedSource(id: string) {
-  const roleId = studio.selectedRole?.id;
-  const room = studio.selectedRoom;
-  if (roleId && (await memory.retractSource(id, room))) await chat.loadHistory(roleId, room);
+async function withdrawInspectedSource() {
+  const scope = await memory.retractInspectedSource();
+  if (scope) await chat.loadHistory(scope.roleId, scope.room);
 }
 
 watch(
@@ -256,7 +255,7 @@ onUnmounted(() => {
         :animate="{opacity: 1}"
         :exit="{opacity: 0}"
         :transition="{duration: 0.16}"
-        @click.self="memory.inspectedSource = null"
+        @click.self="memory.closeInspection()"
       >
         <motion.div
           class="dialog-panel stack-md"
@@ -278,7 +277,7 @@ onUnmounted(() => {
                 <small class="faint">按原文 + 哈希 + 受众 + 版本实时验证</small>
               </div>
             </div>
-            <button type="button" class="btn-quiet btn-icon" aria-label="关闭" @click="memory.inspectedSource = null">
+            <button type="button" class="btn-quiet btn-icon" aria-label="关闭" @click="memory.closeInspection()">
               <X :size="16" />
             </button>
           </div>
@@ -301,13 +300,13 @@ onUnmounted(() => {
                 !studio.safeModeActive &&
                 !studio.isArchive &&
                 !studio.isIsolated &&
-                (!studio.isOriginalTrial || chat.originalScope) &&
+                (!studio.isOriginalTrial || (chat.originalScope && memory.inspectedRoom === chat.originalScope.room)) &&
                 memory.inspectedSource.status === 'active' &&
                 memory.inspectedSource.kind !== 'persona'
               "
               type="button"
               class="btn-danger btn-sm"
-              @click="withdrawInspectedSource(memory.inspectedSource.id)"
+              @click="withdrawInspectedSource()"
             >
               <RotateCcw :size="13" />
               <span>撤回该原文来源</span>

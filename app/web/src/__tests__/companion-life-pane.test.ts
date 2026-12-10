@@ -72,6 +72,7 @@ describe('伙伴日常工作台', () => {
       roles: [first, second],
       integration: {workspaceCapabilities: {'life-overview': true}},
     };
+    studio.selectRole(first.id, 'local:walk');
     const screen = mount(CompanionLifePane, {global: {plugins: [pinia]}});
     try {
       await flushPromises();
@@ -85,6 +86,7 @@ describe('伙伴日常工作台', () => {
       await flushPromises();
       expect(invoke).toHaveBeenCalledWith('memory.source', {roleId: first.id, room: 'desktop', id: 'source-life-a-0'});
       expect(useMemoryStore(pinia).inspectedSource?.body).toBe('已核对的原话');
+      expect(studio.selectedRoom).toBe('local:walk');
 
       changed();
       await flushPromises();
@@ -290,6 +292,73 @@ describe('伙伴日常工作台', () => {
       // 该 mock 只返回 8 条，截断文案仍应是固定的上限，不跟随 items.length。
       expect(screen.text()).toContain('只显示最近 12 条');
       expect(screen.text()).not.toContain('只显示最近 8 条');
+    } finally {
+      screen.unmount();
+    }
+  });
+
+  it('用户出门时只显示这位伙伴当天的小屋活动，并在暂停时收起活动', async () => {
+    const date = '2026-12-10';
+    const startedAt = '2026-12-08T01:00:00.000Z';
+    const at = '2026-12-09T16:10:00.000Z';
+    const away = {id: 'visit-1', startedAt, days: 2};
+    const homeAway = {
+      revision: 1,
+      active: {
+        ...away,
+        roleId: first.id,
+        roleName: first.name,
+        endedAt: null,
+        elapsedMinutes: 2880,
+        liveCount: 1,
+        catchupCount: 0,
+        truncated: false,
+        hadClockIssue: false,
+      },
+      recent: [],
+      paused: false,
+      clockIssue: false,
+      canLeave: false,
+      roleName: first.name,
+      warning: null,
+    };
+    const activity = {roleId: first.id, title: '在窗边翻了几页书', room: '书房', at, source: 'live' as const};
+    const invoke = vi.fn(async (_action, {roleId}) => ({
+      ok: true,
+      value: {
+        ...today(roleId, date, Date.parse(at)),
+        away: roleId === first.id ? away : null,
+        whereabouts: {place: null, placeName: null, room: null, roomName: null, inside: null, known: false},
+        items: [],
+        empty: true,
+      },
+    }));
+    (window as {studio?: unknown}).studio = {invoke, onChange: () => () => {}};
+    const pinia = createPinia();
+    const studio = useStudioStore(pinia);
+    const integration = {workspaceCapabilities: {'life-overview': true}, homeAway, homeActivity: activity};
+    studio.snapshot = {...studio.snapshot, roles: [first, second], integration};
+    const screen = mount(CompanionLifePane, {global: {plugins: [pinia]}});
+    try {
+      await flushPromises();
+      expect(screen.text()).toContain('你离家第 3 天');
+      expect(screen.text()).toContain('小屋模拟 · 最近 · 在窗边翻了几页书');
+      expect(screen.text()).not.toContain('今天还没有可核对的日常片段');
+
+      studio.snapshot.integration = {...integration, homeAway: {...homeAway, paused: true}};
+      await flushPromises();
+      expect(screen.text()).toContain('小屋活动已暂停');
+      expect(screen.text()).not.toContain(activity.title);
+
+      studio.snapshot.integration = {...integration, homeActivity: {...activity, at: '2026-12-09T15:59:00.000Z'}};
+      await flushPromises();
+      expect(screen.text()).not.toContain(activity.title);
+
+      studio.snapshot.integration = integration;
+      studio.selectRole(second.id);
+      await flushPromises();
+      expect(screen.get('h2').text()).toBe('乙的今天');
+      expect(screen.text()).not.toContain(activity.title);
     } finally {
       screen.unmount();
     }

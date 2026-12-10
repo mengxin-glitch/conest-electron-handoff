@@ -700,6 +700,56 @@ describe('studio IPC client & store', () => {
     }
   });
 
+  it('focuses the existing private composer from companion daily without changing its topic or draft', async () => {
+    const pinia = createPinia();
+    const studio = useStudioStore(pinia);
+    const chat = useChatStore(pinia);
+    const theme = useThemeStore(pinia);
+    const role = {id: 'fish', name: '大肥鱼', persona: ''};
+    const room = 'local:walk';
+    const invoke = vi.fn(async (action: string) => {
+      if (action === 'history')
+        return ok({
+          messages: [],
+          rooms: [],
+          conversation: {id: 'walk', role_id: role.id, room, name: '散步闲聊', channel: 'desktop', state: 'active'},
+        });
+      if (action === 'life.today.view')
+        return ok({
+          roleId: role.id,
+          date: '2026-12-10',
+          period: {id: 'evening', label: '晚上', hour: 20},
+          whereabouts: {place: null, placeName: null, room: null, roomName: null, inside: null, known: false},
+          away: null,
+          truncated: false,
+          items: [],
+          empty: true,
+          reason: null,
+        });
+      return ok({});
+    });
+    (window as {studio?: unknown}).studio = {invoke};
+    studio.hostConnected = true;
+    studio.snapshot.roles = [role];
+    studio.snapshot.integration = {review: true, workspaceCapabilities: {'life-overview': true}};
+    studio.selectRole(role.id, room);
+    chat.draft = '晚饭后去散步吗？';
+    theme.stageMode = 'today';
+    const stage = mount(CenterAgentStage, {attachTo: document.body, global: {plugins: [pinia]}});
+    try {
+      await flushPromises();
+      await stage.getComponent(CompanionLifePane).get('.life-header button').trigger('click');
+      await flushPromises();
+      const input = stage.get<HTMLTextAreaElement>('textarea.omnibar-input').element;
+      expect(studio.selectedRoom).toBe(room);
+      expect(input.value).toBe('晚饭后去散步吗？');
+      expect(document.activeElement).toBe(input);
+      expect(invoke.mock.calls.some(([action]) => action === 'chat.send' || action === 'turn.submit')).toBe(false);
+    } finally {
+      stage.unmount();
+    }
+  });
+
   it('keeps the current scroll position on refresh and shows only the next partner’s messages after switching', async () => {
     const pinia = createPinia();
     const roles = [

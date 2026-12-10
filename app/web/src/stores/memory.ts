@@ -1,4 +1,4 @@
-import {computed, reactive, ref, watch} from 'vue';
+import {computed, reactive, ref, shallowRef, watch} from 'vue';
 import {defineStore} from 'pinia';
 import {hasStudioBridge, invokeStudio} from '@/api/studio';
 import type {ChatMessage, HistoryPayload, MemoryRecord, SourceInspection} from '@/types/models';
@@ -20,7 +20,9 @@ export const useMemoryStore = defineStore('memory', () => {
   const loading = ref(false);
   const items = ref<MemoryRecord[]>([]);
   const rooms = ref<Array<{room: string; name: string}>>([]);
-  const inspectedSource = ref<SourceInspection | null>(null);
+  const inspection = shallowRef<{roleId: string; room: string; source: SourceInspection} | null>(null);
+  const inspectedSource = computed(() => inspection.value?.source ?? null);
+  const inspectedRoom = computed(() => inspection.value?.room);
   const inspecting = ref(false);
 
   const editors = new Map<string, MemoryEditor>();
@@ -51,16 +53,20 @@ export const useMemoryStore = defineStore('memory', () => {
   let loadSeq = 0;
   let inspectSeq = 0;
 
+  function closeInspection() {
+    inspectSeq++;
+    inspection.value = null;
+    inspecting.value = false;
+  }
+
   watch(
     [() => studio.selectedRole?.id, () => studio.selectedRoom],
     () => {
       loadSeq++;
-      inspectSeq++;
       items.value = [];
       rooms.value = [];
-      inspectedSource.value = null;
       loading.value = false;
-      inspecting.value = false;
+      closeInspection();
     },
     {flush: 'sync'}
   );
@@ -219,25 +225,21 @@ export const useMemoryStore = defineStore('memory', () => {
     }
   }
 
-  async function inspectSource(sourceId: string, room?: string) {
-    const role = studio.selectedRole;
-    const targetRoom = room ?? studio.selectedRoom;
-    if (!role || !studio.isSelectedConversation(role.id, targetRoom)) return;
+  async function inspectSource(sourceId: string, room = studio.selectedRoom) {
+    const roleId = studio.selectedRole?.id;
+    if (!roleId) return;
+    const seq = ++inspectSeq;
+    const scope = {roleId, room};
     if (!hasStudioBridge()) {
       if (studio.previewDemo) {
-        inspectedSource.value = buildPreviewDemoSource(sourceId);
+        inspection.value = {...scope, source: buildPreviewDemoSource(sourceId)};
       }
       return;
     }
-    const seq = ++inspectSeq;
     inspecting.value = true;
     try {
-      const result = (await invokeStudio('memory.source', {
-        roleId: role.id,
-        room: targetRoom,
-        id: sourceId,
-      })) as unknown as SourceInspection;
-      if (seq === inspectSeq) inspectedSource.value = result;
+      const source = (await invokeStudio('memory.source', {...scope, id: sourceId})) as unknown as SourceInspection;
+      if (seq === inspectSeq) inspection.value = {...scope, source};
     } catch (error) {
       if (seq === inspectSeq) studio.pushToast(errorMessage(error, '查看来源原文失败'), 'error');
     } finally {
@@ -245,24 +247,20 @@ export const useMemoryStore = defineStore('memory', () => {
     }
   }
 
-  async function retractSource(sourceId: string, room?: string): Promise<boolean> {
-    const role = studio.selectedRole;
-    const targetRoom = room ?? studio.selectedRoom;
-    if (!role || !studio.isSelectedConversation(role.id, targetRoom)) return false;
+  async function retractInspectedSource() {
+    const current = inspection.value;
+    if (!current) return null;
+    const {roleId, room, source} = current;
     const seq = inspectSeq;
     try {
-      await invokeStudio('memory.source.retract', {
-        roleId: role.id,
-        room: targetRoom,
-        id: sourceId,
-      });
-      if (seq === inspectSeq && inspectedSource.value?.id === sourceId) inspectedSource.value = null;
+      await invokeStudio('memory.source.retract', {roleId, room, id: source.id});
+      if (seq === inspectSeq && inspection.value === current) closeInspection();
       studio.pushToast('已撤回来源，所有衍生上下文已同步失效', 'info');
-      await Promise.all([load(role.id, targetRoom), studio.refresh(true)]);
-      return true;
+      await Promise.all([load(roleId, room), studio.refresh(true)]);
+      return {roleId, room};
     } catch (error) {
       studio.pushToast(errorMessage(error, '撤回来源失败'), 'error');
-      return false;
+      return null;
     }
   }
 
@@ -286,6 +284,7 @@ export const useMemoryStore = defineStore('memory', () => {
     items,
     rooms,
     inspectedSource,
+    inspectedRoom,
     inspecting,
     editorKey,
     editor,
@@ -296,7 +295,8 @@ export const useMemoryStore = defineStore('memory', () => {
     revise,
     retract,
     inspectSource,
-    retractSource,
+    closeInspection,
+    retractInspectedSource,
     exportCurrentRoom,
   };
 });

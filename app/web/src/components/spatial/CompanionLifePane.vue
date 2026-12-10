@@ -5,8 +5,8 @@ import {invokeStudio, subscribeStudioChange} from '@/api/studio';
 import CompanionAvatar from '@/components/ui/CompanionAvatar.vue';
 import {useMemoryStore} from '@/stores/memory';
 import {useStudioStore} from '@/stores/studio';
-import {useThemeStore} from '@/stores/theme';
 import {errorMessage} from '@/utils/format';
+import {describeHomeActivity} from '@/utils/homeActivity';
 import type {StudioIpcArgs, StudioIpcValue} from '../../../../desktop/ipc/studio-api';
 
 type Today = StudioIpcValue<'life.today.view'>;
@@ -20,8 +20,8 @@ type Result =
   | {roleId: string; query: Query; kind: 'journey'; value: Journey}
   | {roleId: string; query: Query; kind: 'days'; value: Days};
 
+const emit = defineEmits<{(event: 'chat'): void}>();
 const studio = useStudioStore();
-const theme = useThemeStore();
 const memory = useMemoryStore();
 const selection = shallowRef<{page: Page; offset: number}>({page: 'today', offset: 0});
 const revision = ref(0);
@@ -67,6 +67,26 @@ const whereabouts = computed(() => {
   const location = today.value?.whereabouts;
   if (!location) return '';
   return (location.place === 'home' ? location.roomName || location.placeName : location.placeName) ?? '';
+});
+const awayStatus = computed(() => {
+  const view = today.value;
+  const status = studio.snapshot.integration?.homeAway;
+  if (!view?.away || !status?.active) return null;
+  return status.active.id === view.away.id && status.active.roleId === view.roleId ? status : null;
+});
+const activityNotice = computed(() => {
+  const status = awayStatus.value;
+  if (status?.clockIssue || status?.warning) return '小屋活动暂时无法核对';
+  return status?.paused ? '小屋活动已暂停' : '';
+});
+const latestActivity = computed(() => {
+  const view = today.value;
+  const activity = studio.snapshot.integration?.homeActivity;
+  if (!view || view.reason || !awayStatus.value || activityNotice.value || activity?.roleId !== view.roleId)
+    return null;
+  const localAt = new Date(Date.parse(activity.at) + shanghaiMs);
+  if (Number.isNaN(localAt.getTime()) || localAt.toISOString().slice(0, 10) !== view.date) return null;
+  return describeHomeActivity(activity);
 });
 const items = computed(() => today.value?.items ?? days.value?.items ?? []);
 
@@ -143,15 +163,9 @@ function showYear(year: number) {
   if (latest !== undefined) pick('year', latest - year);
 }
 
-function openChat() {
-  theme.activeModule = null;
-  theme.stageMode = 'private';
-}
-
 async function inspectSource(item: Today['items'][number]) {
   const id = roleId.value;
   if (!id || item.roleId !== id || item.room !== 'desktop' || !item.sourceId) return;
-  studio.selectRole(id, item.room);
   await memory.inspectSource(item.sourceId, item.room);
 }
 </script>
@@ -164,7 +178,7 @@ async function inspectSource(item: Today['items'][number]) {
         <h2>{{ studio.selectedRole.name }}{{ selection.page === 'today' ? '的今天' : '的回顾' }}</h2>
         <small v-if="today" class="faint">{{ today.date }} · 北京时间</small>
       </div>
-      <button type="button" class="btn-soft" @click="openChat">
+      <button type="button" class="btn-soft" @click="emit('chat')">
         <MessageCircle :size="15" aria-hidden="true" /> 聊两句
       </button>
     </header>
@@ -214,10 +228,14 @@ async function inspectSource(item: Today['items'][number]) {
       <template v-else>
         <div v-if="today && (whereabouts || today.away || today.period.label)" class="life-status">
           <House :size="16" aria-hidden="true" />
-          <span v-if="today.away">离家第 {{ today.away.days + 1 }} 天</span>
+          <span v-if="today.away">你离家第 {{ today.away.days + 1 }} 天</span>
           <span v-else-if="whereabouts">在{{ whereabouts }}</span>
           <span v-if="today.period.label">{{ today.period.label }}</span>
         </div>
+        <p v-if="activityNotice" class="life-status" role="status">{{ activityNotice }}</p>
+        <p v-else-if="latestActivity" class="life-status" :title="latestActivity.detail">
+          小屋模拟 · {{ latestActivity.label }}
+        </p>
         <div v-if="days" class="life-controls">
           <button
             type="button"
@@ -239,10 +257,8 @@ async function inspectSource(item: Today['items'][number]) {
             <ChevronRight :size="16" aria-hidden="true" />
           </button>
         </div>
-        <p v-if="today?.truncated" class="faint">
-          今天记录较多，只显示最近 {{ todayShownLimit }} 条。更早记录可在回顾里查看。
-        </p>
-        <p v-if="!items.length && !viewReason" class="muted">
+        <p v-if="today?.truncated" class="faint">今天记录较多，只显示最近 {{ todayShownLimit }} 条。</p>
+        <p v-if="!items.length && !viewReason && !latestActivity" class="muted">
           {{ days?.chronicle[0] ?? '今天还没有可核对的日常片段。' }}
         </p>
         <ul v-else-if="items.length" class="life-list">
