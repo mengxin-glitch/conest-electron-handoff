@@ -47,7 +47,7 @@ const roomKindOptions = [
 
 function selectCompanion(role: RoleRecord) {
   studio.selectRole(role.id, 'desktop');
-  theme.stageMode = 'private';
+  if (theme.stageMode !== 'today') theme.stageMode = 'private';
 }
 
 function selectRoom(room: string) {
@@ -107,275 +107,275 @@ function onGlassPointerMove(event: PointerEvent) {
           </MagneticButton>
         </div>
 
-    <!-- Command Palette Lens -->
-    <button
-      type="button"
-      class="lens-search glass-specular"
-      :title="theme.sidebarCollapsed ? '快捷指令 (Ctrl+K)' : undefined"
-      @pointermove="onGlassPointerMove"
-      @click="theme.openCommandPalette()"
-    >
-      <Search :size="14" class="faint" />
-      <template v-if="!theme.sidebarCollapsed">
-        <span class="lens-placeholder">搜索、召唤或切换光影...</span>
-        <span class="kbd">⌘K</span>
-      </template>
-    </button>
+        <!-- Command Palette Lens -->
+        <button
+          type="button"
+          class="lens-search glass-specular"
+          :title="theme.sidebarCollapsed ? '快捷指令 (Ctrl+K)' : undefined"
+          @pointermove="onGlassPointerMove"
+          @click="theme.openCommandPalette()"
+        >
+          <Search :size="14" class="faint" />
+          <template v-if="!theme.sidebarCollapsed">
+            <span class="lens-placeholder">搜索、召唤或切换光影...</span>
+            <span class="kbd">⌘K</span>
+          </template>
+        </button>
 
-    <!-- Scrollable Wing Body -->
-    <div class="wing-body">
-      <!-- Companion Presence Orbs -->
-      <section class="wing-section">
-        <div v-if="!theme.sidebarCollapsed" class="section-row">
-          <span class="section-label">在线伙伴</span>
-          <button
-            v-if="studio.canEditWorkspace"
-            type="button"
-            class="btn-quiet btn-sm mini-pill-btn"
-            title="迎来一位新伙伴"
-            @click="emit('create-role')"
-          >
-            <Plus :size="12" />
-            <span>新伙伴</span>
-          </button>
-        </div>
-
-        <div v-if="!studio.roles.length" class="empty-mini">
-          <span v-if="!theme.sidebarCollapsed" class="faint">
-            {{ studio.hostConnected ? '还没有常驻伙伴' : '开启互动示例即可体验' }}
-          </span>
-          <button
-            v-if="!studio.hostConnected && !studio.previewDemo"
-            type="button"
-            class="btn-primary btn-sm"
-            @click="studio.togglePreviewDemo()"
-          >
-            <FlaskConical :size="13" />
-            <span v-if="!theme.sidebarCollapsed">开启示例</span>
-          </button>
-        </div>
-
-        <LayoutGroup v-else id="left-companions">
-          <div class="companion-stack">
-            <div
-              v-for="role in studio.roles"
-              :key="role.id"
-              class="companion-orb-row glass-specular"
-              :class="{active: studio.selectedRole?.id === role.id && theme.stageMode === 'private'}"
-              role="button"
-              tabindex="0"
-              :title="role.name"
-              @pointermove="onGlassPointerMove"
-              @click="selectCompanion(role)"
-              @keydown.enter.prevent="selectCompanion(role)"
-            >
-              <motion.span
-                v-if="studio.selectedRole?.id === role.id && theme.stageMode === 'private'"
-                layout-id="left-role-pill"
-                class="active-liquid-bg"
-                :transition="{type: 'spring', stiffness: 460, damping: 34}"
-                aria-hidden="true"
-              />
-              <span class="orb-fg">
-                <CompanionAvatar
-                  :name="role.name"
-                  :seed="role.id"
-                  size="sm"
-                  :status="role.modelConfig?.status === 'configured' ? 'ready' : 'warn'"
-                />
-                <span v-if="!theme.sidebarCollapsed" class="orb-meta">
-                  <strong class="orb-name">{{ role.name }}</strong>
-                  <small class="faint mono orb-model">{{
-                    role.modelConfig?.settings?.model || '待配置模型'
-                  }}</small>
-                </span>
-              </span>
+        <!-- Scrollable Wing Body -->
+        <div class="wing-body">
+          <!-- Companion Presence Orbs -->
+          <section class="wing-section">
+            <div v-if="!theme.sidebarCollapsed" class="section-row">
+              <span class="section-label">在线伙伴</span>
               <button
-                v-if="!theme.sidebarCollapsed && studio.canEditWorkspace"
+                v-if="studio.canEditWorkspace"
                 type="button"
-                class="btn-quiet btn-icon edit-role-mini"
-                title="编辑设定"
-                aria-label="编辑设定"
-                @click.stop="emit('edit-role', role)"
+                class="btn-quiet btn-sm mini-pill-btn"
+                title="迎来一位新伙伴"
+                @click="emit('create-role')"
               >
-                <Pencil :size="12" />
+                <Plus :size="12" />
+                <span>新伙伴</span>
               </button>
             </div>
-          </div>
-        </LayoutGroup>
-      </section>
 
-      <!-- Spatial Scenes Switcher -->
-      <section class="wing-section">
-        <div v-if="!theme.sidebarCollapsed" class="section-row">
-          <span class="section-label">共栖场景</span>
-        </div>
-
-        <LayoutGroup id="left-scenes">
-          <div class="scene-stack">
-            <button
-              type="button"
-              class="scene-row"
-              :class="{active: theme.stageMode === 'living'}"
-              :title="theme.sidebarCollapsed ? '家庭客厅生态' : undefined"
-              @click="theme.stageMode = 'living'"
-            >
-              <motion.span
-                v-if="theme.stageMode === 'living'"
-                layout-id="left-scene-pill"
-                class="active-liquid-bg"
-                :transition="{type: 'spring', stiffness: 460, damping: 34}"
-                aria-hidden="true"
-              />
-              <Sofa :size="15" class="scene-fg" />
-              <span v-if="!theme.sidebarCollapsed" class="scene-fg scene-name">家庭客厅生态</span>
-              <span v-if="!theme.sidebarCollapsed" class="scene-fg pill-count mono">3</span>
-            </button>
-
-            <button
-              v-if="studio.hasCapability('groups')"
-              type="button"
-              class="scene-row"
-              :class="{active: theme.stageMode === 'groups'}"
-              :title="theme.sidebarCollapsed ? '共同空间' : undefined"
-              @click="theme.stageMode = 'groups'"
-            >
-              <motion.span
-                v-if="theme.stageMode === 'groups'"
-                layout-id="left-scene-pill"
-                class="active-liquid-bg"
-                :transition="{type: 'spring', stiffness: 460, damping: 34}"
-                aria-hidden="true"
-              />
-              <UsersRound :size="15" class="scene-fg" />
-              <span v-if="!theme.sidebarCollapsed" class="scene-fg scene-name">共同空间</span>
-              <span v-if="!theme.sidebarCollapsed" class="scene-fg pill-count mono">{{
-                studio.snapshot.groups.length
-              }}</span>
-            </button>
-          </div>
-        </LayoutGroup>
-      </section>
-
-      <!-- Active Companion Threads -->
-      <section v-if="studio.selectedRole && !theme.sidebarCollapsed" class="wing-section">
-        <div class="section-row">
-          <span class="section-label">{{ studio.selectedRole.name }} 的主题线</span>
-          <button
-            v-if="studio.canEditWorkspace"
-            type="button"
-            class="btn-quiet btn-sm mini-pill-btn"
-            @click="creatingRoom = !creatingRoom"
-          >
-            <Plus :size="12" />
-            <span>{{ creatingRoom ? '收起' : '新主题' }}</span>
-          </button>
-        </div>
-
-        <AnimatePresence>
-          <motion.form
-            v-if="creatingRoom && studio.canEditWorkspace"
-            key="wing-new-room"
-            class="room-creator stack-xs"
-            :initial="{opacity: 0, y: -6, scale: 0.97}"
-            :animate="{opacity: 1, y: 0, scale: 1}"
-            :exit="{opacity: 0, y: -4, scale: 0.97}"
-            :transition="{type: 'spring', stiffness: 440, damping: 32}"
-            @submit.prevent="handleCreateRoom"
-          >
-            <input v-model="newRoomName" type="text" placeholder="主题名称..." maxlength="50" required />
-            <div class="row-between">
-              <SegmentedControl v-model="newRoomKind" :options="roomKindOptions" />
-              <button type="submit" class="btn-primary btn-sm">创建</button>
+            <div v-if="!studio.roles.length" class="empty-mini">
+              <span v-if="!theme.sidebarCollapsed" class="faint">
+                {{ studio.hostConnected ? '还没有常驻伙伴' : '开启互动示例即可体验' }}
+              </span>
+              <button
+                v-if="!studio.hostConnected && !studio.previewDemo"
+                type="button"
+                class="btn-primary btn-sm"
+                @click="studio.togglePreviewDemo()"
+              >
+                <FlaskConical :size="13" />
+                <span v-if="!theme.sidebarCollapsed">开启示例</span>
+              </button>
             </div>
-          </motion.form>
-        </AnimatePresence>
 
-        <div v-auto-animate="{duration: 180}" class="thread-stack">
-          <button
-            v-for="item in chat.rooms"
-            :key="item.room"
-            type="button"
-            class="thread-row"
-            :class="{active: theme.stageMode === 'private' && item.room === studio.selectedRoom}"
-            @click="selectRoom(item.room)"
-          >
-            <MessageCircle v-if="item.room === 'desktop'" :size="13" class="thread-icon" />
-            <BookOpen v-else-if="item.kind === 'fiction'" :size="13" class="thread-icon" />
-            <Lock v-else :size="13" class="thread-icon" />
-            <span class="thread-name">{{ item.name || item.room }}</span>
-          </button>
+            <LayoutGroup v-else id="left-companions">
+              <div class="companion-stack">
+                <div
+                  v-for="role in studio.roles"
+                  :key="role.id"
+                  class="companion-orb-row glass-specular"
+                  :class="{
+                    active: studio.selectedRole?.id === role.id && ['private', 'today'].includes(theme.stageMode),
+                  }"
+                  role="button"
+                  tabindex="0"
+                  :title="role.name"
+                  @pointermove="onGlassPointerMove"
+                  @click="selectCompanion(role)"
+                  @keydown.enter.prevent="selectCompanion(role)"
+                >
+                  <motion.span
+                    v-if="studio.selectedRole?.id === role.id && ['private', 'today'].includes(theme.stageMode)"
+                    layout-id="left-role-pill"
+                    class="active-liquid-bg"
+                    :transition="{type: 'spring', stiffness: 460, damping: 34}"
+                    aria-hidden="true"
+                  />
+                  <span class="orb-fg">
+                    <CompanionAvatar
+                      :name="role.name"
+                      :seed="role.id"
+                      size="sm"
+                      :status="role.modelConfig?.status === 'configured' ? 'ready' : 'warn'"
+                    />
+                    <span v-if="!theme.sidebarCollapsed" class="orb-meta">
+                      <strong class="orb-name">{{ role.name }}</strong>
+                      <small class="faint mono orb-model">{{
+                        role.modelConfig?.settings?.model || '待配置模型'
+                      }}</small>
+                    </span>
+                  </span>
+                  <button
+                    v-if="!theme.sidebarCollapsed && studio.canEditWorkspace"
+                    type="button"
+                    class="btn-quiet btn-icon edit-role-mini"
+                    title="编辑设定"
+                    aria-label="编辑设定"
+                    @click.stop="emit('edit-role', role)"
+                  >
+                    <Pencil :size="12" />
+                  </button>
+                </div>
+              </div>
+            </LayoutGroup>
+          </section>
+
+          <!-- Spatial Scenes Switcher -->
+          <section class="wing-section">
+            <div v-if="!theme.sidebarCollapsed" class="section-row">
+              <span class="section-label">共栖场景</span>
+            </div>
+
+            <LayoutGroup id="left-scenes">
+              <div class="scene-stack">
+                <button
+                  type="button"
+                  class="scene-row"
+                  :class="{active: theme.stageMode === 'living'}"
+                  :title="theme.sidebarCollapsed ? '家庭客厅生态' : undefined"
+                  @click="theme.stageMode = 'living'"
+                >
+                  <motion.span
+                    v-if="theme.stageMode === 'living'"
+                    layout-id="left-scene-pill"
+                    class="active-liquid-bg"
+                    :transition="{type: 'spring', stiffness: 460, damping: 34}"
+                    aria-hidden="true"
+                  />
+                  <Sofa :size="15" class="scene-fg" />
+                  <span v-if="!theme.sidebarCollapsed" class="scene-fg scene-name">家庭客厅生态</span>
+                  <span v-if="!theme.sidebarCollapsed" class="scene-fg pill-count mono">3</span>
+                </button>
+
+                <button
+                  v-if="studio.hasCapability('groups')"
+                  type="button"
+                  class="scene-row"
+                  :class="{active: theme.stageMode === 'groups'}"
+                  :title="theme.sidebarCollapsed ? '共同空间' : undefined"
+                  @click="theme.stageMode = 'groups'"
+                >
+                  <motion.span
+                    v-if="theme.stageMode === 'groups'"
+                    layout-id="left-scene-pill"
+                    class="active-liquid-bg"
+                    :transition="{type: 'spring', stiffness: 460, damping: 34}"
+                    aria-hidden="true"
+                  />
+                  <UsersRound :size="15" class="scene-fg" />
+                  <span v-if="!theme.sidebarCollapsed" class="scene-fg scene-name">共同空间</span>
+                  <span v-if="!theme.sidebarCollapsed" class="scene-fg pill-count mono">{{
+                    studio.snapshot.groups.length
+                  }}</span>
+                </button>
+              </div>
+            </LayoutGroup>
+          </section>
+
+          <!-- Active Companion Threads -->
+          <section v-if="studio.selectedRole && !theme.sidebarCollapsed" class="wing-section">
+            <div class="section-row">
+              <span class="section-label">{{ studio.selectedRole.name }} 的主题线</span>
+              <button
+                v-if="studio.canEditWorkspace"
+                type="button"
+                class="btn-quiet btn-sm mini-pill-btn"
+                @click="creatingRoom = !creatingRoom"
+              >
+                <Plus :size="12" />
+                <span>{{ creatingRoom ? '收起' : '新主题' }}</span>
+              </button>
+            </div>
+
+            <AnimatePresence>
+              <motion.form
+                v-if="creatingRoom && studio.canEditWorkspace"
+                key="wing-new-room"
+                class="room-creator stack-xs"
+                :initial="{opacity: 0, y: -6, scale: 0.97}"
+                :animate="{opacity: 1, y: 0, scale: 1}"
+                :exit="{opacity: 0, y: -4, scale: 0.97}"
+                :transition="{type: 'spring', stiffness: 440, damping: 32}"
+                @submit.prevent="handleCreateRoom"
+              >
+                <input v-model="newRoomName" type="text" placeholder="主题名称..." maxlength="50" required />
+                <div class="row-between">
+                  <SegmentedControl v-model="newRoomKind" :options="roomKindOptions" />
+                  <button type="submit" class="btn-primary btn-sm">创建</button>
+                </div>
+              </motion.form>
+            </AnimatePresence>
+
+            <div v-auto-animate="{duration: 180}" class="thread-stack">
+              <button
+                v-for="item in chat.rooms"
+                :key="item.room"
+                type="button"
+                class="thread-row"
+                :class="{active: theme.stageMode === 'private' && item.room === studio.selectedRoom}"
+                @click="selectRoom(item.room)"
+              >
+                <MessageCircle v-if="item.room === 'desktop'" :size="13" class="thread-icon" />
+                <BookOpen v-else-if="item.kind === 'fiction'" :size="13" class="thread-icon" />
+                <Lock v-else :size="13" class="thread-icon" />
+                <span class="thread-name">{{ item.name || item.room }}</span>
+              </button>
+            </div>
+          </section>
         </div>
-      </section>
-    </div>
 
-    <!-- Footer: 4 Living Atmosphere Orbs + Host Quick Controls -->
-    <footer class="wing-footer">
-      <div class="atmosphere-bar" :class="{vertical: theme.sidebarCollapsed}" role="group" aria-label="环境光场">
-        <motion.button
-          v-for="env in ATMOSPHERES"
-          :key="env.id"
-          type="button"
-          class="env-orb"
-          :class="{active: theme.atmosphere === env.id}"
-          :style="{background: env.swatch}"
-          :title="`环境光场：${env.label}`"
-          :aria-label="`切换环境光场：${env.label}`"
-          :while-hover="{scale: 1.15}"
-          :while-press="{scale: 0.92}"
-          :transition="{type: 'spring', stiffness: 460, damping: 24}"
-          @click="theme.setAtmosphere(env.id)"
-        />
-        <span v-if="!theme.sidebarCollapsed" class="env-label faint">{{
-          theme.currentAtmosphere.label
-        }}</span>
-      </div>
+        <!-- Footer: 4 Living Atmosphere Orbs + Host Quick Controls -->
+        <footer class="wing-footer">
+          <div class="atmosphere-bar" :class="{vertical: theme.sidebarCollapsed}" role="group" aria-label="环境光场">
+            <motion.button
+              v-for="env in ATMOSPHERES"
+              :key="env.id"
+              type="button"
+              class="env-orb"
+              :class="{active: theme.atmosphere === env.id}"
+              :style="{background: env.swatch}"
+              :title="`环境光场：${env.label}`"
+              :aria-label="`切换环境光场：${env.label}`"
+              :while-hover="{scale: 1.15}"
+              :while-press="{scale: 0.92}"
+              :transition="{type: 'spring', stiffness: 460, damping: 24}"
+              @click="theme.setAtmosphere(env.id)"
+            />
+            <span v-if="!theme.sidebarCollapsed" class="env-label faint">{{ theme.currentAtmosphere.label }}</span>
+          </div>
 
-      <div class="footer-actions" :class="{vertical: theme.sidebarCollapsed}">
-        <MagneticButton
-          v-if="!studio.hostConnected"
-          size="sm"
-          :variant="studio.previewDemo ? 'glass' : 'primary'"
-          :title="studio.previewDemo ? '退出互动沙箱' : '开启互动示例沙箱'"
-          @click="studio.togglePreviewDemo()"
-        >
-          <FlaskConical :size="13" />
-          <span v-if="!theme.sidebarCollapsed">{{ studio.previewDemo ? '退出示例' : '互动示例' }}</span>
-        </MagneticButton>
+          <div class="footer-actions" :class="{vertical: theme.sidebarCollapsed}">
+            <MagneticButton
+              v-if="!studio.hostConnected"
+              size="sm"
+              :variant="studio.previewDemo ? 'glass' : 'primary'"
+              :title="studio.previewDemo ? '退出互动沙箱' : '开启互动示例沙箱'"
+              @click="studio.togglePreviewDemo()"
+            >
+              <FlaskConical :size="13" />
+              <span v-if="!theme.sidebarCollapsed">{{ studio.previewDemo ? '退出示例' : '互动示例' }}</span>
+            </MagneticButton>
 
-        <MagneticButton
-          v-if="studio.hostConnected"
-          size="sm"
-          title="透明桌面伙伴"
-          @click="studio.openDesktopPets()"
-        >
-          <Sparkles :size="13" />
-          <span v-if="!theme.sidebarCollapsed">桌宠</span>
-        </MagneticButton>
+            <MagneticButton
+              v-if="studio.hostConnected"
+              size="sm"
+              title="透明桌面伙伴"
+              @click="studio.openDesktopPets()"
+            >
+              <Sparkles :size="13" />
+              <span v-if="!theme.sidebarCollapsed">桌宠</span>
+            </MagneticButton>
 
-        <MagneticButton
-          v-if="studio.hostConnected && !studio.isArchive && !studio.isOriginalTrial"
-          size="sm"
-          :variant="studio.isPaused ? 'primary' : 'danger'"
-          :title="studio.isPaused ? '恢复运行' : '暂停全部'"
-          @click="studio.toggleGlobalPause()"
-        >
-          <Play v-if="studio.isPaused" :size="13" />
-          <Pause v-else :size="13" />
-          <span v-if="!theme.sidebarCollapsed">{{ studio.isPaused ? '恢复' : '暂停' }}</span>
-        </MagneticButton>
+            <MagneticButton
+              v-if="studio.hostConnected && !studio.isArchive && !studio.isOriginalTrial"
+              size="sm"
+              :variant="studio.isPaused ? 'primary' : 'danger'"
+              :title="studio.isPaused ? '恢复运行' : '暂停全部'"
+              @click="studio.toggleGlobalPause()"
+            >
+              <Play v-if="studio.isPaused" :size="13" />
+              <Pause v-else :size="13" />
+              <span v-if="!theme.sidebarCollapsed">{{ studio.isPaused ? '恢复' : '暂停' }}</span>
+            </MagneticButton>
 
-        <MagneticButton
-          size="icon"
-          variant="quiet"
-          title="模型与安全控制台"
-          aria-label="模型与安全控制台"
-          @click="theme.openRightTab('studio', 'runtime')"
-        >
-          <ShieldCheck :size="15" />
-        </MagneticButton>
-      </div>
-    </footer>
+            <MagneticButton
+              size="icon"
+              variant="quiet"
+              title="模型与安全控制台"
+              aria-label="模型与安全控制台"
+              @click="theme.openRightTab('studio', 'runtime')"
+            >
+              <ShieldCheck :size="15" />
+            </MagneticButton>
+          </div>
+        </footer>
       </motion.aside>
     </div>
   </AnimatePresence>

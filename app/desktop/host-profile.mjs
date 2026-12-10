@@ -142,6 +142,7 @@ function resolveStandardSpec(edition, env, verification) {
       recoveryViewer: true,
       privateVoicePlayback: standalone && !originalTrial && !completeFriend,
       extensions: completeFriend,
+      lifeViews: standalone,
     }),
   });
 }
@@ -172,6 +173,7 @@ function resolveTrialSpec(env, isDefaultApp) {
       archive: false,
       recoveryViewer: false,
       extensions: false,
+      lifeViews: false,
     }),
   });
 }
@@ -204,6 +206,7 @@ function resolveRehearsalSpec(profileArg) {
       recoveryViewer: false,
       privateVoicePlayback: false,
       extensions: false,
+      lifeViews: false,
     }),
   });
 }

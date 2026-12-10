@@ -47,8 +47,8 @@ function fixture(t, start = '2026-11-23T10:00:00') {
   const sourceId = id => db.prepare("SELECT id FROM content_sources WHERE kind='message' AND ref_id=?").get(id).id;
   const version = id => db.prepare('SELECT version_id FROM memory_heads WHERE memory_id=?').get(id).version_id;
   const changes = () => db.prepare('SELECT total_changes() AS n').get().n;
-  const view = createLifeDays(studio).view;
-  return {root,studio,store,db,role,add,sourceId,version,open,advance,view,changes,modelCalls:() => modelCalls};
+  const {view, journey} = createLifeDays(studio);
+  return {root,studio,store,db,role,add,sourceId,version,open,advance,view,journey,changes,modelCalls:() => modelCalls};
 }
 
 test('自然周和自然月按北京时间切分，连续空期仍能翻到更早记录', t => {
@@ -106,7 +106,7 @@ test('严格检查范围和时间参数，过滤其他角色、支线和未核�
   assert.equal(row.conversationId,scope.conversation.id);
   assert.equal(f.store.memory.inspectSourceForOwner(roleId,row.room,row.sourceId).body,row.text);
   assert.throws(() => f.view({...request,room:localRoom}),{code:'LIFE_DAYS_ARGUMENTS'});
-  for (const [period,offset] of [['day',0],['week',-1],['week',521],['month',121],['month','1'],['month',1.5],['week',null]]) {
+  for (const [period,offset] of [['day',0],['week',-1],['week',521],['month',121],['month','1'],['month',1.5],['week',null],['year',31],['year',-1],['year','1']]) {
     assert.throws(() => f.view({roleId,period,offset}),{code:'LIFE_DAYS_ARGUMENTS'});
   }
   const before = f.changes();
@@ -241,4 +241,96 @@ test('单期摘录有上限，说明与返回内容一致', t => {
   assert(view.items.every(item=>Array.from(item.text).length===180 && item.text.at(-1)==='…' && item.text.isWellFormed()));
   assert(view.chronicle.some(line=>/每种最多显示 6 条/u.test(line)));
   assert(!JSON.stringify(view).includes(long));
+});
+
+test('自然年按北京时间切分，跨年记录分属各自年份且说明空与失败的区别', t => {
+  const f = fixture(t, '2025-12-31T23:59:59');
+  const roleId = f.role();
+  const lastOfYear = f.add(roleId, '去年最后一句');
+  f.advance('2026-01-01T00:00:00');
+  const firstOfYear = f.add(roleId, '新年第一句');
+  f.advance('2026-03-01T00:00:00');
+  const before = f.changes();
+  const thisYear = f.view({roleId, period: 'year'});
+  assert.equal(thisYear.label, '2026 年');
+  assert.equal(thisYear.offset, 0);
+  assert.deepEqual(thisYear.items.map(item => item.messageId), [firstOfYear]);
+  assert.equal(thisYear.hasOlder, true);
+  assert.equal(thisYear.reason, null);
+  const lastYear = f.view({roleId, period: 'year', offset: 1});
+  assert.equal(lastYear.label, '2025 年');
+  assert.deepEqual(lastYear.items.map(item => item.messageId), [lastOfYear]);
+  assert.equal(lastYear.hasOlder, false);
+  const emptyYear = f.view({roleId, period: 'year', offset: 2});
+  assert.deepEqual(emptyYear.items, []);
+  assert.equal(emptyYear.reason, null);
+  assert.deepEqual(emptyYear.chronicle, ['这段时间暂无可核对的记录。']);
+  assert.equal(f.changes(), before);
+  assert.equal(f.modelCalls(), 0);
+});
+
+test('一生总览逐年复用年度核对，计数只是展示样本', t => {
+  const f = fixture(t, '2025-12-31T23:59:59');
+  const roleId = f.role();
+  for (let index = 0; index < 8; index += 1) f.add(roleId, `同一天的第 ${index + 1} 句`);
+  f.advance('2026-03-01T00:00:00');
+  const before = f.changes();
+  const life = f.journey({roleId});
+  assert.equal(life.roleId, roleId);
+  assert.equal(life.name, '合成伙伴');
+  assert.equal(life.bornAt, local('2025-12-31T23:59:59'));
+  assert.equal(life.bornOn, '2025-12-31');
+  assert.equal(life.daysTogether, 60);
+  assert.equal(life.hasEarlier, false);
+  assert.equal(life.countLimit, 6);
+  assert.equal(life.reason, null);
+  assert.deepEqual(
+    life.years.map(year => [year.year, year.label]),
+    [
+      [2026, '2026 年'],
+      [2025, '2025 年'],
+    ]
+  );
+  const [current, previous] = life.years;
+  assert.equal(current.empty, true);
+  assert.deepEqual(current.counts, {chat: 0, memory: 0, home: 0, story: 0, simulation: 0});
+  assert.deepEqual(current.highlights, []);
+  assert.equal(previous.empty, false);
+  assert.equal(previous.counts.chat, 6);
+  assert(previous.highlights.length > 0);
+  assert(previous.highlights.every(line => typeof line === 'string'));
+  assert(previous.highlights.some(line => line.includes('原私聊')));
+  assert(!JSON.stringify(life).includes('每种最多显示 6 条'));
+  assert.equal(f.changes(), before);
+  assert.equal(f.modelCalls(), 0);
+
+  for (const bad of [{}, {roleId: 'no-such-role'}, {roleId, period: 'year'}, {roleId: ''}, null]) {
+    assert.throws(() => f.journey(bad), {code: 'LIFE_DAYS_ARGUMENTS'});
+  }
+});
+
+test('停用见证待核对时年度回顾与一生总览都给出原因而不沿用旧摘录', t => {
+  const f = fixture(t);
+  const roleId = f.role();
+  f.add(roleId, '仍需核对授权的原话。');
+  assert.equal(f.journey({roleId}).years[0].counts.chat, 1);
+  const journal = f.store.withdrawals.journal;
+  const current = journal.readWitness();
+  const pending = t.mock.method(journal, 'readWitness', () => ({...current, pending: {}}));
+  const before = f.changes();
+  try {
+    const withheld = f.view({roleId, period: 'year'});
+    assert.deepEqual(withheld.items, []);
+    assert.equal(withheld.reason.code, 'LIFE_VIEW_UNVERIFIED');
+    assert.deepEqual(withheld.chronicle, [withheld.reason.message]);
+    assert.equal(withheld.hasOlder, false);
+    const life = f.journey({roleId});
+    assert.equal(life.reason.code, 'LIFE_VIEW_UNVERIFIED');
+    assert(life.years.every(year => year.empty && year.highlights.length === 0));
+    assert.equal(f.changes(), before);
+    assert.equal(f.db.prepare('PRAGMA query_only').get().query_only, 0);
+  } finally {
+    pending.mock.restore();
+  }
+  assert.equal(f.view({roleId, period: 'year'}).items.length, 1);
 });

@@ -1,5 +1,26 @@
 import {assertedSentences} from './recall-topic-evidence.mjs';
 
+const weekday = '(?:星期|礼拜|周)[一二三四五六日天](?:清早|清晨|早晨|早上|上午|中午|午后|下午|傍晚|晚上|夜里)?';
+const timePattern = new RegExp(weekday, 'gu');
+const reschedule = new RegExp(
+  `(?:从|原定|原本是|本来是)${weekday}[\\s,，、]*(?:改到|改为|移到|提前到|推迟到)(${weekday})`,
+  'u'
+);
+const canonicalTime = value =>
+  value
+    .replace(/^(?:星期|礼拜)/u, '周')
+    .replace('周天', '周日')
+    .replace(/清早|清晨|早晨|早上/u, '上午')
+    .replace('午后', '下午')
+    .replace('夜里', '晚上');
+
+export const recallWeekdays = value => [...new Set((value.match(timePattern) || []).map(canonicalTime))];
+
+export function effectiveRecallWeekdays(value) {
+  const rescheduled = reschedule.exec(value)?.[1];
+  return rescheduled ? [canonicalTime(rescheduled)] : recallWeekdays(value);
+}
+
 const date = String.raw`(?<![\d０-９年])(?:([\d０-９]{4})年)?([\d０-９]{1,2})月([\d０-９]{1,2})[日号](清早|清晨|早晨|早上|上午|中午|午后|下午|傍晚|晚上|晚间|夜里)?`;
 const datePattern = new RegExp(date, 'gu');
 const moved = new RegExp(`(?:从|原定|原本是|本来是)${date}[\\s,，、]*(?:改到|改为|移到|提前到|推迟到)${date}`, 'u');

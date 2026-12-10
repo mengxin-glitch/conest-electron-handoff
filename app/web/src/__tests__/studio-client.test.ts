@@ -4,6 +4,7 @@ import {flushPromises, mount} from '@vue/test-utils';
 import {createMemoryHistory, createRouter} from 'vue-router';
 import {StudioClientError, hasStudioBridge, invokeStudio} from '@/api/studio';
 import App from '@/App.vue';
+import CompanionLifePane from '@/components/spatial/CompanionLifePane.vue';
 import CenterAgentStage from '@/components/spatial/CenterAgentStage.vue';
 import LeftGlassWing from '@/components/spatial/LeftGlassWing.vue';
 import RightMemoryPanel from '@/components/spatial/RightMemoryPanel.vue';
@@ -660,7 +661,9 @@ describe('studio IPC client & store', () => {
     (window as {studio?: unknown}).studio = {invoke};
     const studio = useStudioStore();
     studio.snapshot.capabilities = {bili: true, 'web-study': true, groups: true};
-    studio.snapshot.integration = {workspaceCapabilities: {bili: false, 'web-study': false, groups: false}};
+    studio.snapshot.integration = {
+      workspaceCapabilities: {bili: false, 'web-study': false, groups: false, 'life-overview': true},
+    };
     const theme = useThemeStore();
     theme.activeModule = 'bili';
     theme.stageMode = 'groups';
@@ -672,6 +675,20 @@ describe('studio IPC client & store', () => {
       await flushPromises();
       expect(stage.findComponent({name: 'FusedBiliModule'}).exists()).toBe(false);
       expect(stage.findComponent({name: 'LivingEcosystemCanvas'}).exists()).toBe(false);
+      theme.stageMode = 'today';
+      await flushPromises();
+      expect(stage.findComponent(CompanionLifePane).exists()).toBe(true);
+      await palette.get('.palette-input').setValue('看看伙伴的今天');
+      expect(palette.findAll('.palette-item')).toHaveLength(1);
+
+      studio.snapshot.integration = {
+        workspaceCapabilities: {bili: false, 'web-study': false, groups: false, 'life-overview': false},
+      };
+      theme.stageMode = 'today';
+      await flushPromises();
+      expect(stage.findComponent(CompanionLifePane).exists()).toBe(false);
+
+      theme.stageMode = 'private';
       await palette.get('.palette-input').setValue('bili');
       expect(palette.findAll('.palette-item')).toHaveLength(0);
       for (const action of ['bili.status', 'bili.feedback.list', 'group.view']) {
@@ -1000,16 +1017,35 @@ describe('studio IPC client & store', () => {
       if (action === 'history') {
         const roleId = args.roleId;
         return ok({
-          messages: [{id: `reply-${roleId}`, role_id: roleId, room: 'desktop', speaker: 'assistant', content: '我在。', created: 1}],
+          messages: [
+            {
+              id: `reply-${roleId}`,
+              role_id: roleId,
+              room: 'desktop',
+              speaker: 'assistant',
+              content: '我在。',
+              created: 1,
+            },
+          ],
           rooms: [],
           memories: [],
           conversation: {
-            id: `conv-${roleId}`, scene_id: `scene-${roleId}`, role_id: roleId, room: 'desktop', channel: 'desktop',
-            name: '私人桌面对话', state: 'active', kind: 'private', verifiedAudience: true,
+            id: `conv-${roleId}`,
+            scene_id: `scene-${roleId}`,
+            role_id: roleId,
+            room: 'desktop',
+            channel: 'desktop',
+            name: '私人桌面对话',
+            state: 'active',
+            kind: 'private',
+            verifiedAudience: true,
           },
         });
       }
-      if (action === 'private.voice.speak') return new Promise(resolve => { finishSpeech = resolve; });
+      if (action === 'private.voice.speak')
+        return new Promise(resolve => {
+          finishSpeech = resolve;
+        });
       if (action === 'private.voice.stop') return ok({});
       return ok(action === 'turn.status' ? null : []);
     });
@@ -1025,7 +1061,9 @@ describe('studio IPC client & store', () => {
       await flushPromises();
       await stage.get(play).trigger('click');
       expect(invoke).toHaveBeenCalledWith('private.voice.speak', {
-        roleId: fish.id, conversationId: 'conv-fish', messageId: 'reply-fish',
+        roleId: fish.id,
+        conversationId: 'conv-fish',
+        messageId: 'reply-fish',
       });
       expect(stage.find(stop).exists()).toBe(true);
       await stage.get('.omnibar-input').setValue('我先说一句');
@@ -1045,7 +1083,9 @@ describe('studio IPC client & store', () => {
       expect(stage.find(stop).exists()).toBe(false);
       await stage.get(play).trigger('click');
       expect(invoke).toHaveBeenLastCalledWith('private.voice.speak', {
-        roleId: dragon.id, conversationId: 'conv-dragon', messageId: 'reply-dragon',
+        roleId: dragon.id,
+        conversationId: 'conv-dragon',
+        messageId: 'reply-dragon',
       });
     } finally {
       stage.unmount();

@@ -3,7 +3,7 @@ import {defineStore} from 'pinia';
 
 export type ThemeMode = 'light' | 'dark';
 export type AtmosphereId = 'sunlit' | 'meadow' | 'abyss' | 'hearth';
-export type StageMode = 'private' | 'living' | 'groups';
+export type StageMode = 'private' | 'living' | 'groups' | 'today';
 export type CenterModule = null | 'bili' | 'story' | 'study';
 export type RightWingTab = 'memory' | 'ecosystem' | 'studio';
 export type StudioSection = 'models' | 'contacts' | 'accounts' | 'runtime';
@@ -111,9 +111,7 @@ export const useThemeStore = defineStore('theme', () => {
 
   applyThemeToDocument(mode.value, atmosphere.value);
 
-  const currentAtmosphere = computed(
-    () => ATMOSPHERES.find(a => a.id === atmosphere.value) ?? ATMOSPHERES[0]
-  );
+  const currentAtmosphere = computed(() => ATMOSPHERES.find(a => a.id === atmosphere.value) ?? ATMOSPHERES[0]);
 
   watch(mode, next => {
     const match = ATMOSPHERES.find(a => a.id === atmosphere.value);
@@ -195,6 +193,7 @@ export const useThemeStore = defineStore('theme', () => {
   }
 
   function toggleCenterModule(mod: Exclude<CenterModule, null>) {
+    if (stageMode.value === 'today') stageMode.value = 'private';
     activeModule.value = activeModule.value === mod ? null : mod;
   }
 

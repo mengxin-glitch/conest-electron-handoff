@@ -8,7 +8,12 @@ import {
   needsTopicMatch,
   hasConflictingDetails,
 } from './recall-topic-evidence.mjs';
-import {recallCalendarDates, recallCalendarEvidence} from './recall-calendar.mjs';
+import {
+  effectiveRecallWeekdays,
+  recallCalendarDates,
+  recallCalendarEvidence,
+  recallWeekdays,
+} from './recall-calendar.mjs';
 
 // Ranking only. Callers supply candidates already checked for source and audience.
 const words = new Intl.Segmenter('zh', {granularity: 'word'});
@@ -37,20 +42,6 @@ const sentenceBreak = /[。!?;\n]+/u;
 const addsAnotherRequest = /顺便|另外|接着|以及|并且|(?:再|并|还)(?:帮|请|给我|说说|讲讲|分析|建议)/u;
 const singleHan = /^\p{Script=Han}$/u;
 const habitGlue = new Set('我 你 他 她 们 的 了 吗 呢 要 去 在 哪 几 谁'.split(' '));
-const weekday = '(?:星期|礼拜|周)[一二三四五六日天](?:清早|清晨|早晨|早上|上午|中午|午后|下午|傍晚|晚上|夜里)?';
-const timePattern = new RegExp(weekday, 'gu');
-const reschedule = new RegExp(
-  `(?:从|原定|原本是|本来是)${weekday}[\\s,，、]*(?:改到|改为|移到|提前到|推迟到)(${weekday})`,
-  'u'
-);
-const canonicalTime = value =>
-  value
-    .replace(/^(?:星期|礼拜)/u, '周')
-    .replace('周天', '周日')
-    .replace(/清早|清晨|早晨|早上/u, '上午')
-    .replace('午后', '下午')
-    .replace('夜里', '晚上');
-const dates = value => [...new Set((value.match(timePattern) || []).map(canonicalTime))];
 const coverage = (required, known) =>
   required.length === 0 || required.some(a => known.some(b => b === a || (a.length === 2 && b.startsWith(a))));
 const isConflict = (a, b) =>
@@ -116,7 +107,7 @@ export function isRecallQuestion(query) {
   return (
     (asks &&
       (cue ||
-        dates(value).length > 0 ||
+        recallWeekdays(value).length > 0 ||
         isCalendarRecallRequest(value) ||
         explicitReferences(value).length > 0 ||
         hasRecallTopic(value))) ||
@@ -134,13 +125,13 @@ function features(text) {
       Array.from(word).length >= 2 &&
       !weak.has(word) &&
       !/^[\d.]+$/u.test(word) &&
-      !dates(word).length
+      !recallWeekdays(word).length
     )
       tokens.add(word);
     if (tokens.size >= 60) break;
   }
   const concepts = matchingRecallTopics(value);
-  return {value, tokens: [...tokens], concepts, times: dates(value)};
+  return {value, tokens: [...tokens], concepts, times: recallWeekdays(value)};
 }
 
 function isMemoryStatement(row) {
@@ -377,8 +368,7 @@ function referenceAnswer(statements, query, references, needed) {
       const line = normalize(original);
       if (!mentions(line) || !needed.every(pattern => pattern.test(line))) continue;
       if (query.calendar && explicitReferences(line).length > references.length) continue;
-      const currentDay = reschedule.exec(line)?.[1];
-      if (!coverage(query.times, currentDay ? [canonicalTime(currentDay)] : dates(line))) continue;
+      if (!coverage(query.times, effectiveRecallWeekdays(line))) continue;
       const previous = supported.get(line);
       if (!previous || candidate.memory.recordedAt > previous.candidate.memory.recordedAt)
         supported.set(line, {candidate, original});

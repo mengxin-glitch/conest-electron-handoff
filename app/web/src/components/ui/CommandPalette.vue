@@ -6,6 +6,7 @@ import {
   Activity,
   BookMarked,
   BookOpen,
+  CalendarDays,
   Cpu,
   Feather,
   FlaskConical,
@@ -46,6 +47,17 @@ const inputEl = ref<HTMLInputElement | null>(null);
 
 const allActions = computed<PaletteAction[]>(() => {
   const stages: PaletteAction[] = [
+    {
+      id: 'stage-today',
+      capability: 'life-overview',
+      group: '陪伴',
+      label: '看看伙伴的今天',
+      icon: CalendarDays,
+      keywords: 'today 日常 回顾 今天',
+      run: () => {
+        theme.stageMode = 'today';
+      },
+    },
     {
       id: 'stage-private',
       group: '中心主舞台',

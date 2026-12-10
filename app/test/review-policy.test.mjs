@@ -4,6 +4,8 @@ import path from 'node:path';
 import {randomUUID} from 'node:crypto';
 import test from 'node:test';
 import {createBackup} from '../core/backup.mjs';
+import {createCoreLife, createLifeReads} from '../core/life-service.mjs';
+import {resolveHostProfile} from '../desktop/host-profile.mjs';
 import {prepareReviewPaths, openReviewProfile} from '../desktop/review-profile.mjs';
 import {createReviewDispatcher} from '../desktop/review-policy.mjs';
 import {openRegisteredReviewRestore, registerReviewRestore} from '../desktop/review-recovery.mjs';
@@ -351,6 +353,8 @@ test('the safety panel can reopen the latest registered recovery without a picke
       try {
         opened.push(success(view.invoke('recovery.status')));
         assert.equal(view.invoke('chat.send', {roleId, content: '不应写入。'}).code, 'REVIEW_RECOVERY_ACTION');
+        for (const action of ['life.today.view', 'life.journey.view'])
+          assert.equal(view.invoke(action, {roleId}).code, 'REVIEW_RECOVERY_ACTION', action);
       } finally {
         view.close();
       }
@@ -399,4 +403,98 @@ test('the safety panel can reopen the latest registered recovery without a picke
   fs.appendFileSync(path.join(later.directory, 'restore-report.json'), '\n');
   assert.equal((await reopened('review.backup.open', {restoreId: latest.restoreId})).code, 'REVIEW_RESTORE_CHANGED');
   assert.equal(opened.length, 2);
+});
+
+const lifeEditions = ['conest-standalone', 'conest-daily-candidate', 'conest-core-initial'];
+
+test('三档宿主共用同一份只读生活视图，今天不被每类 6 条截断，写服务仍只在核心档', async t => {
+  const {studio, roleId} = fixture(t);
+  const integration = new IntegrationState(studio);
+  const dayTexts = Array.from({length: 8}, (_unused, index) => `今天在原私聊里的第 ${index + 1} 句。`);
+  for (const text of dayTexts) studio.db.addMessage(roleId, 'desktop', 'user', text);
+  const homeAway = {
+    status: () => ({active: null, recent: []}),
+    recentActivity: () => null,
+    invoke: () => {
+      throw Error('只读视图不应操作离家访问。');
+    },
+  };
+  // 与 standard-host 相同的挂载规则：可写生活服务只留在核心档，其余档位只挂共享只读视图。
+  function host(packageName, extra = {}) {
+    const {capabilities} = resolveHostProfile({packageName});
+    if (capabilities.coreEdition) studio.coreLife = createCoreLife(studio, homeAway);
+    else if (capabilities.lifeViews) studio.lifeReads = createLifeReads(studio, homeAway);
+    return createReviewDispatcher({
+      studio,
+      integration,
+      homeAway,
+      friend: capabilities.friend,
+      standalone: capabilities.standalone,
+      daily: capabilities.daily,
+      coreEdition: capabilities.coreEdition,
+      ...extra,
+    });
+  }
+  const texts = items => items.map(item => item.text).sort();
+
+  for (const packageName of lifeEditions) {
+    const invoke = host(packageName);
+    assert.equal(
+      success(await invoke('snapshot', {})).integration.workspaceCapabilities['life-overview'],
+      true,
+      packageName
+    );
+    const today = success(await invoke('life.today.view', {roleId}));
+    assert.equal(today.reason, null, packageName);
+    assert.equal(today.items.length, 8, packageName);
+    assert.deepEqual(texts(today.items), [...dayTexts].sort(), packageName);
+    assert.equal(today.whereabouts.inside, true, packageName);
+    const week = success(await invoke('life.days.view', {roleId, period: 'week'}));
+    assert.equal(week.reason, null, packageName);
+    assert.equal(week.items.length, 6, packageName);
+    const journey = success(await invoke('life.journey.view', {roleId}));
+    assert.equal(journey.countLimit, 6, packageName);
+    assert.equal(journey.years[0].counts.chat, 6, packageName);
+    assert(
+      journey.years[0].highlights.some(line => line.includes('原私聊')),
+      packageName
+    );
+    const state = await invoke('life.state.view', {roleId});
+    if (packageName === 'conest-core-initial') assert.equal(state.ok, true, packageName);
+    else assert.equal(state.code, 'REVIEW_COMMAND', packageName);
+  }
+
+  const standard = host('conest-standalone');
+  success(await standard('safe.enter', {reason: '合成只读边界'}));
+  for (const [action, args] of [
+    ['life.days.view', {roleId, period: 'month'}],
+    ['life.journey.view', {roleId}],
+    ['life.today.view', {roleId}],
+  ]) {
+    const allowed = success(await standard(action, args));
+    assert.equal(allowed.reason, null, action);
+  }
+  assert.equal(success(await standard('safe.exit', {})).active, false);
+
+  const scope = studio.db.memory.scope(roleId, 'desktop');
+  const trial = host('conest-origin-trial', {
+    originalBinding: {roleId, conversationId: scope.conversation.id, storyId: 'original-story', draftCount: 0},
+  });
+  assert.equal(success(await trial('snapshot', {})).integration.workspaceCapabilities['life-overview'], false);
+  for (const [action, args] of [
+    ['life.today.view', {roleId}],
+    ['life.journey.view', {roleId}],
+  ])
+    assert.equal((await trial(action, args)).code, 'ORIGINAL_TRIAL_COMMAND', action);
+  const kept = success(await trial('life.days.view', {roleId, period: 'week'}));
+  assert.equal(kept.items.length, 6);
+  assert(kept.items.every(item => dayTexts.includes(item.text)));
+
+  const fortyYears = Date.now() - 40 * 366 * 86_400_000;
+  studio.db.db.prepare('UPDATE roles SET created=? WHERE id=?').run(fortyYears, roleId);
+  const capped = success(await standard('life.journey.view', {roleId}));
+  assert.equal(capped.years.length, 30);
+  assert.equal(capped.hasEarlier, true);
+  assert.equal(capped.years[0].year, new Date(Date.now() + 8 * 3_600_000).getUTCFullYear());
+  assert.equal((await standard('life.days.view', {roleId, period: 'year', offset: 31})).code, 'LIFE_DAYS_ARGUMENTS');
 });

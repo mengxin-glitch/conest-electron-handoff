@@ -1,18 +1,30 @@
 import {createLifeMemory} from './life-memory.mjs';
 import {createLifeState} from './life-state.mjs';
 import {createLifeDays} from './life-days.mjs';
+import {createLifeRecords} from './life-records.mjs';
+import {createLifeToday} from './life-today.mjs';
+
+// Finished away visits are the only simulated entries the review may show. The
+// reader stays lazy so a closed window or a stopped host never blocks a view.
+const readAwayVisit = (homeAway, visitId) => homeAway.invoke('home.away.read', {visitId});
+
+function awayVisitReader(homeAway) {
+  if (!homeAway) return () => [];
+  return roleId =>
+    (homeAway.status()?.recent ?? [])
+      .filter(visit => visit.roleId === roleId)
+      .map(visit => readAwayVisit(homeAway, visit.id))
+      .filter(visit => visit.endedAt && visit.roleId === roleId);
+}
 
 /** One edition-scoped host owns these services. They share the Studio database. */
 export function createCoreLife(studio, homeAway) {
-  const readAwayVisit = visitId => homeAway.invoke('home.away.read', {visitId});
-  const readAwayVisits = roleId =>
-    (homeAway.status()?.recent ?? [])
-      .filter(visit => visit.roleId === roleId)
-      .map(visit => readAwayVisit(visit.id))
-      .filter(visit => visit.endedAt && visit.roleId === roleId);
+  const readAwayVisits = awayVisitReader(homeAway);
+  const records = createLifeRecords(studio, {readAwayVisits});
   const memory = createLifeMemory(studio);
   const state = createLifeState(studio, {acceptedStory: roleId => memory.acceptedStory(roleId)});
-  const days = createLifeDays(studio, {readAwayVisits, lifeState: state, lifeMemory: memory});
+  const days = createLifeDays(studio, {readAwayVisits, records});
+  const today = createLifeToday(studio, {records, homeAway});
 
   // A review is derived from a committed receipt. It never affects whether the
   // original response or a return home is committed.
@@ -36,7 +48,21 @@ export function createCoreLife(studio, homeAway) {
     memory,
     state,
     days,
+    today,
     afterTurn: taskId => derived('turn', () => memory.onTurn(taskId)),
-    afterReturn: visitId => derived('return', () => memory.onReturn(readAwayVisit(visitId))),
+    afterReturn: visitId => derived('return', () => memory.onReturn(readAwayVisit(homeAway, visitId))),
+  });
+}
+
+/**
+ * The read-only half of the same host. Standard and daily editions mount this so
+ * 「他的今天」「回顾」work without a story and without any writable life service.
+ */
+export function createLifeReads(studio, homeAway) {
+  const readAwayVisits = awayVisitReader(homeAway);
+  const records = createLifeRecords(studio, {readAwayVisits});
+  return Object.freeze({
+    days: createLifeDays(studio, {records}),
+    today: createLifeToday(studio, {records, homeAway}),
   });
 }

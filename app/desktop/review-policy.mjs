@@ -109,15 +109,22 @@ const supported = new Set(
     .trim()
     .split(/\s+/u)
 );
-const lifeMethods = new Map([
+// Read-only life views are mounted by the standard and daily editions too; the
+// writable life services stay exclusive to the core edition.
+const lifeReadMethods = new Map([
+  ['life.days.view', ['days', 'view']],
+  ['life.journey.view', ['days', 'journey']],
+  ['life.today.view', ['today', 'view']],
+]);
+const lifeCoreMethods = new Map([
   ['life.state.view', ['state', 'view']],
   ['life.state.change', ['state', 'change']],
   ['life.memory.view', ['memory', 'view']],
   ['life.memory.configure', ['memory', 'configure']],
   ['life.memory.review', ['memory', 'review']],
   ['life.memory.forget', ['memory', 'forget']],
-  ['life.days.view', ['days', 'view']],
 ]);
+const lifeOverviewActions = new Set(['life.days.view', 'life.journey.view', 'life.today.view']);
 const turnMethods = new Map([
   ['review.turn.submit', 'submitScoped'],
   ['review.turn.status', 'statusScoped'],
@@ -195,6 +202,10 @@ function buildReviewSnapshot(
   const value = studio.snapshot();
   const connected = friend ? extensions?.state() : null;
   const away = homeAway?.status() ?? null;
+  const lifeViews = studio.coreLife ?? studio.lifeReads ?? null;
+  const exposes = action =>
+    exposesWorkspaceAction(action, {originalBinding, friend, standalone, privateVoice}) ||
+    (!originalBinding && !!lifeViews && lifeOverviewActions.has(action));
   return ok({
     ...value,
     roles: friend ? value.roles.map(markLocalDemo) : value.roles,
@@ -204,9 +215,7 @@ function buildReviewSnapshot(
       review: true,
       portablePets: true,
       recoveryViewer: !originalBinding && typeof openRestore === 'function',
-      workspaceCapabilities: describeWorkspaceCapabilities(value.capabilities, action =>
-        exposesWorkspaceAction(action, {originalBinding, friend, standalone, privateVoice})
-      ),
+      workspaceCapabilities: describeWorkspaceCapabilities(value.capabilities, exposes),
       roomLayout: projection(),
       archive: false,
       ...(daily ? {daily: true} : {}),
@@ -449,7 +458,14 @@ export function createReviewDispatcher({
       if (friend && extensions?.handles(action)) return ok(await extensions.invoke(action, args));
 
       const life = coreEdition ? studio.coreLife : null;
-      const lifeMethod = lifeMethods.get(action);
+      const lifeReads = life ?? studio.lifeReads ?? null;
+      const lifeRead = lifeReadMethods.get(action);
+      if (lifeRead) {
+        if (!lifeReads) return unlabeled();
+        const [service, method] = lifeRead;
+        return ok(lifeReads[service][method](args));
+      }
+      const lifeMethod = lifeCoreMethods.get(action);
       if (lifeMethod) {
         if (!life) return unlabeled();
         const [service, method] = lifeMethod;

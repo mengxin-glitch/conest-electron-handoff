@@ -470,6 +470,89 @@ export interface HomeDigestArgs extends RoleScopeArgs {
   perDay?: number;
 }
 
+export type LifeDaysPeriod = 'week' | 'month' | 'year';
+
+export type LifeItemKind = 'chat' | 'memory' | 'home' | 'story' | 'simulation';
+
+export interface LifeDaysArgs extends RoleScopeArgs {
+  period: LifeDaysPeriod;
+  offset?: number;
+}
+
+/** One verifiable record. sourceId/messageId keep the origin and private-chat markers. */
+export interface LifeDaysItem extends IpcRecord {
+  id: string;
+  kind: LifeItemKind;
+  at: number;
+  title: string;
+  text?: string;
+  sourceId?: string;
+  messageId?: string;
+  conversationId?: string;
+  room?: string;
+  storyId?: string;
+  taskId?: string;
+  visitId?: string;
+}
+
+/** Why a list is empty: closed/isolated, unverified origin, or a failed check. */
+export interface LifeViewReason {
+  code: 'LIFE_VIEW_ISOLATED' | 'LIFE_VIEW_SCOPE' | 'LIFE_VIEW_UNVERIFIED';
+  message: string;
+}
+
+export interface LifeDaysView {
+  period: LifeDaysPeriod;
+  offset: number;
+  label: string;
+  items: LifeDaysItem[];
+  chronicle: string[];
+  hasOlder: boolean;
+  reason: LifeViewReason | null;
+}
+
+/** Rebuilt from the 小屋 snapshot; outdoor places carry no indoor room. */
+export interface LifeWhereabouts {
+  place: string | null;
+  placeName: string | null;
+  room: string | null;
+  roomName: string | null;
+  inside: boolean | null;
+  known: boolean;
+}
+
+/** counts samples at most countLimit records per kind, never a yearly total. */
+export interface LifeJourneyYear {
+  year: number;
+  label: string;
+  counts: Record<LifeItemKind, number>;
+  highlights: string[];
+  empty: boolean;
+}
+
+export interface LifeJourney {
+  roleId: string;
+  name: string;
+  bornAt: number;
+  bornOn: string;
+  daysTogether: number;
+  countLimit: number;
+  years: LifeJourneyYear[];
+  hasEarlier: boolean;
+  reason: LifeViewReason | null;
+}
+
+export interface LifeToday {
+  roleId: string;
+  date: string;
+  period: {id: 'night' | 'morning' | 'forenoon' | 'noon' | 'afternoon' | 'evening'; label: string; hour: number};
+  whereabouts: LifeWhereabouts;
+  away: {id: string; startedAt: string; days: number} | null;
+  items: LifeDaysItem[];
+  empty: boolean;
+  reason: LifeViewReason | null;
+}
+
 export type ContactTrigger = 'allowed_interval' | 'home_activity';
 
 export interface ContactRules {
@@ -1437,8 +1520,16 @@ export interface StudioIpcActionMap {
     safeMode: 'read';
   };
   'life.days.view': {
+    args: LifeDaysArgs;
+    result: LifeDaysView;
+    domain: 'home';
+    surface: 'host';
+    access: 'read';
+    safeMode: 'read';
+  };
+  'life.journey.view': {
     args: RoleScopeArgs;
-    result: IpcRecord;
+    result: LifeJourney;
     domain: 'home';
     surface: 'host';
     access: 'read';
@@ -1487,6 +1578,14 @@ export interface StudioIpcActionMap {
   'life.state.view': {
     args: RoleScopeArgs;
     result: IpcRecord;
+    domain: 'home';
+    surface: 'host';
+    access: 'read';
+    safeMode: 'read';
+  };
+  'life.today.view': {
+    args: RoleScopeArgs;
+    result: LifeToday;
     domain: 'home';
     surface: 'host';
     access: 'read';

@@ -31,6 +31,7 @@ import CompanionAvatar from '@/components/ui/CompanionAvatar.vue';
 import MagneticButton from '@/components/liquid/MagneticButton.vue';
 import SegmentedControl from '@/components/ui/SegmentedControl.vue';
 import ChatHistoryDialog from './ChatHistoryDialog.vue';
+import CompanionLifePane from './CompanionLifePane.vue';
 import FusedBiliModule from './FusedBiliModule.vue';
 import FusedStudyStoryModule from './FusedStudyStoryModule.vue';
 import LivingEcosystemCanvas from './LivingEcosystemCanvas.vue';
@@ -65,15 +66,20 @@ const stageOptions = computed(() => {
   if (studio.hasCapability('groups')) {
     opts.push({value: 'groups', label: '共同空间'});
   }
+  if (studio.hasCapability('life-overview')) opts.push({value: 'today', label: '伙伴日常'});
   return opts;
 });
 const stageMode = computed<StageMode>({
-  get: () => theme.stageMode === 'groups' && !studio.hasCapability('groups') ? 'private' : theme.stageMode,
-  set: mode => { theme.stageMode = mode; },
+  get: () => (stageOptions.value.some(option => option.value === theme.stageMode) ? theme.stageMode : 'private'),
+  set: mode => {
+    theme.stageMode = mode;
+  },
 });
 const activeModule = computed(() => {
   const module = theme.activeModule;
-  return module && studio.hasCapability(module === 'study' ? 'web-study' : module) ? module : null;
+  return stageMode.value !== 'today' && module && studio.hasCapability(module === 'study' ? 'web-study' : module)
+    ? module
+    : null;
 });
 const historyScope = computed(() =>
   stageMode.value === 'private' &&
@@ -105,7 +111,8 @@ const chatPause = computed(() => {
   return null;
 });
 const canCompose = computed(
-  () => canWrite.value &&
+  () =>
+    canWrite.value &&
     (!originalTrial.value || !!chat.originalScope) &&
     (!studio.snapshot.integration?.review || chat.conversation?.state === 'active') &&
     !chatPause.value &&
@@ -148,7 +155,10 @@ function canPlayMessage(message: ChatMessage) {
 const activeMemories = computed(() => chat.memories.filter(m => m.status === 'active' && m.usable));
 const chatBubbles = computed(() => chat.messages.filter(message => message.source !== 'story-draft'));
 const savedMessages = computed(
-  () => new Set(chat.memories.filter(item => item.status === 'active' && !item.withdrawalRecorded).map(item => item.source_id))
+  () =>
+    new Set(
+      chat.memories.filter(item => item.status === 'active' && !item.withdrawalRecorded).map(item => item.source_id)
+    )
 );
 const savingMessages = reactive(new Set<string>());
 const canSaveMessage = computed(() => canWrite.value && (!originalTrial.value || !!chat.originalScope));
@@ -218,20 +228,14 @@ watch(
   {flush: 'post'}
 );
 
-watch(
-  [() => chatBubbles.value.at(-1)?.id, () => chat.streamingText],
-  () => {
-    const el = streamEl.value;
-    if (el && el.scrollHeight - el.clientHeight - el.scrollTop <= 48) void scrollToBottom();
-  }
-);
+watch([() => chatBubbles.value.at(-1)?.id, () => chat.streamingText], () => {
+  const el = streamEl.value;
+  if (el && el.scrollHeight - el.clientHeight - el.scrollTop <= 48) void scrollToBottom();
+});
 
-watch(
-  activeModule,
-  () => {
-    window.setTimeout(() => void scrollToBottom(), 260);
-  }
-);
+watch(activeModule, () => {
+  window.setTimeout(() => void scrollToBottom(), 260);
+});
 
 function onGlassMove(event: PointerEvent) {
   const el = event.currentTarget as HTMLElement | null;
@@ -304,7 +308,6 @@ async function handleModuleDiscuss(text: string) {
   chat.draft = text;
   await sendCurrent();
 }
-
 </script>
 
 <template>
@@ -375,6 +378,12 @@ async function handleModuleDiscuss(text: string) {
           </div>
         </template>
 
+        <template v-else-if="stageMode === 'today'">
+          <div class="presence-copy">
+            <strong class="stage-name">伙伴日常</strong>
+          </div>
+        </template>
+
         <template v-else>
           <div class="presence-copy">
             <strong class="stage-name">共栖生态主舞台</strong>
@@ -431,7 +440,9 @@ async function handleModuleDiscuss(text: string) {
         <MagneticButton
           variant="quiet"
           size="icon"
-          :title="theme.sidebarCollapsed && !theme.rightWingOpen ? '退出全屏沉浸 (Ctrl + \\)' : '全屏沉浸模式 (Ctrl + \\)'"
+          :title="
+            theme.sidebarCollapsed && !theme.rightWingOpen ? '退出全屏沉浸 (Ctrl + \\)' : '全屏沉浸模式 (Ctrl + \\)'
+          "
           aria-label="切换全屏沉浸模式"
           @click="theme.toggleFocusMode()"
         >
@@ -484,10 +495,8 @@ async function handleModuleDiscuss(text: string) {
       </AnimatePresence>
 
       <!-- LIVING ROOM / SHARED SPACES MODE -->
-      <LivingEcosystemCanvas
-        v-if="stageMode === 'living' || stageMode === 'groups'"
-        :mode="stageMode"
-      />
+      <CompanionLifePane v-if="stageMode === 'today'" />
+      <LivingEcosystemCanvas v-else-if="stageMode === 'living' || stageMode === 'groups'" :mode="stageMode" />
 
       <!-- PRIVATE AGENT LIVING STAGE -->
       <template v-else>
@@ -498,7 +507,8 @@ async function handleModuleDiscuss(text: string) {
           </div>
           <h2>欢迎进入共栖液态玻璃空间</h2>
           <p class="muted">
-            这里不是冰冷的对话框，而是你与伙伴共处的透明生态空间——可在同一画面里融合私聊、客厅接话、B 站共看与可溯源记忆。
+            这里不是冰冷的对话框，而是你与伙伴共处的透明生态空间——可在同一画面里融合私聊、客厅接话、B
+            站共看与可溯源记忆。
           </p>
           <div class="row">
             <MagneticButton
@@ -509,7 +519,11 @@ async function handleModuleDiscuss(text: string) {
               <FlaskConical :size="15" />
               <span>开启互动示例体验</span>
             </MagneticButton>
-            <MagneticButton v-if="studio.hostConnected && studio.canEditWorkspace" variant="primary" @click="emit('create-role')">
+            <MagneticButton
+              v-if="studio.hostConnected && studio.canEditWorkspace"
+              variant="primary"
+              @click="emit('create-role')"
+            >
               <Plus :size="15" />
               <span>迎来第一位伙伴</span>
             </MagneticButton>
@@ -623,12 +637,7 @@ async function handleModuleDiscuss(text: string) {
                       >
                         <Quote :size="12" />
                       </button>
-                      <button
-                        type="button"
-                        class="dock-mini-btn"
-                        title="复制"
-                        @click="copyBubble(msg.id, msg.content)"
-                      >
+                      <button type="button" class="dock-mini-btn" title="复制" @click="copyBubble(msg.id, msg.content)">
                         <Check v-if="copiedId === msg.id" :size="12" class="ok-icon" />
                         <Copy v-else :size="12" />
                       </button>
@@ -676,7 +685,10 @@ async function handleModuleDiscuss(text: string) {
           <!-- Floating Liquid-Glass Omnibar -->
           <footer class="omnibar-zone">
             <!-- Floating Quick Starter Bubbles -->
-            <div v-if="canCompose && !chat.isBusy && !chat.draft && !chat.quote && !chat.turnNotice" class="starter-pills">
+            <div
+              v-if="canCompose && !chat.isBusy && !chat.draft && !chat.quote && !chat.turnNotice"
+              class="starter-pills"
+            >
               <motion.button
                 v-for="item in availableStarters"
                 :key="item.label"
@@ -781,12 +793,7 @@ async function handleModuleDiscuss(text: string) {
                 />
 
                 <div class="omnibar-right-orbs">
-                  <MagneticButton
-                    v-if="chat.isBusy"
-                    variant="danger"
-                    size="sm"
-                    @click="chat.stopGeneration()"
-                  >
+                  <MagneticButton v-if="chat.isBusy" variant="danger" size="sm" @click="chat.stopGeneration()">
                     <Square :size="12" />
                     <span>停止</span>
                   </MagneticButton>
@@ -1021,7 +1028,9 @@ async function handleModuleDiscuss(text: string) {
   backdrop-filter: blur(22px) saturate(190%);
   -webkit-backdrop-filter: blur(22px) saturate(190%);
   border: 1px solid var(--glass-border);
-  box-shadow: var(--shadow-xs), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  box-shadow:
+    var(--shadow-xs),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
   color: var(--ink-primary);
 }
 
@@ -1030,7 +1039,9 @@ async function handleModuleDiscuss(text: string) {
   background: var(--bubble-user-bg);
   color: var(--bubble-user-ink);
   border-color: rgba(255, 255, 255, 0.22);
-  box-shadow: 0 8px 24px rgba(12, 22, 36, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  box-shadow:
+    0 8px 24px rgba(12, 22, 36, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
 }
 
 .spatial-text {
@@ -1060,7 +1071,9 @@ async function handleModuleDiscuss(text: string) {
   opacity: 0;
   transform: translateY(4px) scale(0.95);
   pointer-events: none;
-  transition: opacity 0.16s ease, transform 0.2s var(--ease-spring);
+  transition:
+    opacity 0.16s ease,
+    transform 0.2s var(--ease-spring);
   z-index: 4;
 }
 
@@ -1116,7 +1129,9 @@ async function handleModuleDiscuss(text: string) {
 
 .streaming-bubble {
   border-color: var(--accent-primary-border);
-  box-shadow: 0 0 0 3px var(--accent-primary-soft), var(--glass-shadow);
+  box-shadow:
+    0 0 0 3px var(--accent-primary-soft),
+    var(--glass-shadow);
 }
 
 .stream-cursor {
@@ -1181,7 +1196,9 @@ async function handleModuleDiscuss(text: string) {
 
 .omnibar-shell:focus-within {
   border-color: var(--accent-primary-border);
-  box-shadow: 0 0 0 3px var(--accent-primary-ring), var(--glass-shadow-float);
+  box-shadow:
+    0 0 0 3px var(--accent-primary-ring),
+    var(--glass-shadow-float);
 }
 
 .draft-status {

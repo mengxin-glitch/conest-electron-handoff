@@ -23,7 +23,7 @@ import {openOriginalTrialProfile} from '../original-trial-profile.mjs';
 import {friendComplete, friendDemoSettings} from '../friend-model.mjs';
 import {RecallLab} from '../../core/recall-lab.mjs';
 import {createHomeAwayChat, createHomeAwayContact} from '../../core/home-away-chat.mjs';
-import {createCoreLife} from '../../core/life-service.mjs';
+import {createCoreLife, createLifeReads} from '../../core/life-service.mjs';
 import {createAdapterRegistry, createUnavailableAdapter} from '../adapters/index.mjs';
 import {createMediaAdapter} from '../adapters/media-adapter.mjs';
 import {createRecallAdapter} from '../adapters/recall-adapter.mjs';
@@ -114,7 +114,7 @@ async function openProfileInstance(paths, capabilities, {verifyRoot, awayClock})
 
 export function startStandardHost({root, hostProfile, createExtensions = null, driver = null, loadDriver = null} = {}) {
   const {capabilities, appName, displayName, windowTitle, appUserModelId, verification} = hostProfile;
-  const {friend, standalone, daily, coreEdition, originalTrial} = capabilities;
+  const {friend, standalone, daily, coreEdition, originalTrial, lifeViews} = capabilities;
 
   app.setName(appName);
   app.setAppUserModelId(appUserModelId);
@@ -297,6 +297,7 @@ export function startStandardHost({root, hostProfile, createExtensions = null, d
       if (!verification) studio.contacts.start();
     }
     if (coreEdition) studio.coreLife = createCoreLife(studio, homeAway);
+    else if (lifeViews) studio.lifeReads = createLifeReads(studio, homeAway);
     const ownerDialog = activeDriver?.fixtureDialog ? activeDriver.fixtureDialog(verifyRoot, {daily}) : dialog;
     if (daily || (standalone && webTarget.source !== 'legacy-ui')) {
       drafts = createDraftCloseGate(window, dialog);

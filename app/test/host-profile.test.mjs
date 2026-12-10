@@ -7,13 +7,13 @@ import {makeTestTempDir} from './test-temp.mjs';
 
 test('resolveHostProfile maps all packaged standard editions to unified standard runtime', () => {
   const cases = [
-    ['conest-review', 'review', 'CoNestReview', 'CoNest.Review', {friend: false, standalone: false, extensions: false}],
+    ['conest-review', 'review', 'CoNestReview', 'CoNest.Review', {friend: false, standalone: false, extensions: false, lifeViews: false}],
     [
       'conest-friend-full',
       'friend',
       'CoNestFriendTest',
       'CoNest.FriendTest',
-      {friend: true, standalone: false, extensions: false},
+      {friend: true, standalone: false, extensions: false, lifeViews: false},
     ],
     [
       'conest-friend-complete',

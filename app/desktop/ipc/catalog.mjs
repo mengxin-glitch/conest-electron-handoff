@@ -172,7 +172,9 @@ const DOMAIN_SPECS = {
       ['life.memory.configure', W, S_BLOCK, 'IpcRecord', 'IpcRecord'],
       ['life.memory.review', W, S_BLOCK, 'IpcRecord', 'IpcRecord'],
       ['life.memory.forget', W, S_BLOCK, 'IpcRecord', 'IpcRecord'],
-      ['life.days.view', R, S_READ, 'RoleScopeArgs', 'IpcRecord'],
+      ['life.days.view', R, S_READ, 'LifeDaysArgs', 'LifeDaysView'],
+      ['life.journey.view', R, S_READ, 'RoleScopeArgs', 'LifeJourney'],
+      ['life.today.view', R, S_READ, 'RoleScopeArgs', 'LifeToday'],
       ['pets.status', R, S_READ, 'EmptyArgs', 'IpcRecord'],
       ['pets.open', C, S_BLOCK, 'EmptyArgs', 'IpcRecord'],
       ['pets.legacy', C, S_BLOCK, 'EmptyArgs', 'IpcRecord'],
@@ -344,6 +346,8 @@ const workspaceFeatures = [
   ['model-config', null, ['model.save']],
   ['local-model-demo', null, ['friend.demo.enable']],
   ['voice-playback', null, ['private.voice.speak', 'private.voice.stop']],
+  // One read-only daily overview: today, the whole journey and the period review.
+  ['life-overview', null, ['life.days.view', 'life.journey.view', 'life.today.view']],
 ];
 
 export function describeWorkspaceCapabilities(features, exposes) {
