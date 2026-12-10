@@ -248,7 +248,8 @@ async function inspectSource(item: Today['items'][number]) {
               <span>{{ kindNames[item.kind] }}</span>
             </div>
             <strong>{{ item.title }}</strong>
-            <p v-if="item.text">{{ item.text }}</p>
+            <!-- 共创只保留标题级摘要：即使载荷带了正文也不在这里展开。 -->
+            <p v-if="item.text && item.kind !== 'story'">{{ item.text }}</p>
             <button
               v-if="item.sourceId && item.roleId === roleId && item.room === 'desktop'"
               type="button"

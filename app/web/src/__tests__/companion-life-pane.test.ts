@@ -229,6 +229,7 @@ describe('伙伴日常工作台', () => {
                   kind: 'story' as const,
                   at: Date.UTC(2026, 11, 10),
                   title: '虚构共创《纸鲸与灯》保存了第 2 稿',
+                  text: '不该出现在今天页的稿件正文。',
                 },
               ],
             }
@@ -250,6 +251,7 @@ describe('伙伴日常工作台', () => {
       expect(screen.text()).not.toContain('今天还没有可核对的日常片段');
       expect(screen.findAll('.life-list > li')).toHaveLength(1);
       expect(screen.find('.life-list > li p').exists()).toBe(false);
+      expect(screen.text()).not.toContain('不该出现在今天页的稿件正文');
     } finally {
       screen.unmount();
     }
