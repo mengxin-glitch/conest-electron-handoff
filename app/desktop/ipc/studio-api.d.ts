@@ -549,6 +549,8 @@ export interface LifeToday {
   whereabouts: LifeWhereabouts;
   away: {id: string; startedAt: string; days: number} | null;
   items: LifeDaysItem[];
+  /** 记录多于上限时只保留最近若干条；界面必须说明这不是今天的全部。 */
+  truncated: boolean;
   empty: boolean;
   reason: LifeViewReason | null;
 }

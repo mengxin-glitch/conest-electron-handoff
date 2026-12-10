@@ -150,4 +150,139 @@ describe('伙伴日常工作台', () => {
       screen.unmount();
     }
   });
-});
+
+  it('年度总览渲染核对原因而不是“没有可核对的记录”，并可以重新核对', async () => {
+    const invoke = vi.fn(async (action, args) => {
+      if (action === 'life.journey.view')
+        return {
+          ok: true,
+          value: {
+            roleId: args.roleId,
+            name: '甲',
+            bornAt: Date.UTC(2026, 0, 1),
+            bornOn: '2026-01-01',
+            daysTogether: 12,
+            countLimit: 6,
+            years: [
+              {
+                year: 2026,
+                label: '2026 年',
+                counts: {chat: 0, memory: 0, home: 0, story: 0, simulation: 0},
+                highlights: [],
+                empty: true,
+              },
+            ],
+            hasEarlier: false,
+            reason: {code: 'LIFE_VIEW_SCOPE', message: '原私聊的范围尚未确认，请回到原私聊核对。'},
+          },
+        };
+      return {ok: true, value: {}};
+    });
+    (window as {studio?: unknown}).studio = {invoke, onChange: () => () => {}};
+    const pinia = createPinia();
+    const studio = useStudioStore(pinia);
+    studio.snapshot = {
+      ...studio.snapshot,
+      roles: [first],
+      integration: {workspaceCapabilities: {'life-overview': true}},
+    };
+    const screen = mount(CompanionLifePane, {global: {plugins: [pinia]}});
+    try {
+      await flushPromises();
+      const overview = screen.findAll('nav.life-controls button').find(button => button.text() === '年度总览');
+      expect(overview).toBeTruthy();
+      await overview?.trigger('click');
+      await flushPromises();
+      expect(invoke).toHaveBeenCalledWith('life.journey.view', {roleId: first.id});
+      expect(screen.text()).toContain('原私聊的范围尚未确认');
+      expect(screen.text()).not.toContain('没有可核对的记录');
+      const retry = screen.findAll('button').find(button => button.text() === '重新核对');
+      expect(retry).toBeTruthy();
+      await retry?.trigger('click');
+      await flushPromises();
+      expect(invoke.mock.calls.filter(([action]) => action === 'life.journey.view')).toHaveLength(2);
+    } finally {
+      screen.unmount();
+    }
+  });
+
+  it('今天只留下共创记录时展示共创标题，不冒充没有日常', async () => {
+    const invoke = vi.fn(async action => ({
+      ok: true,
+      value:
+        action === 'life.today.view'
+          ? {
+              roleId: first.id,
+              date: '2026-12-10',
+              period: {id: 'evening' as const, label: '晚上', hour: 20},
+              whereabouts: where,
+              away: null,
+              truncated: false,
+              empty: false,
+              reason: null,
+              items: [
+                {
+                  roleId: first.id,
+                  room: 'desktop',
+                  conversationId: `conversation-${first.id}`,
+                  id: 'story-1',
+                  kind: 'story' as const,
+                  at: Date.UTC(2026, 11, 10),
+                  title: '虚构共创《纸鲸与灯》保存了第 2 稿',
+                },
+              ],
+            }
+          : {},
+    }));
+    (window as {studio?: unknown}).studio = {invoke, onChange: () => () => {}};
+    const pinia = createPinia();
+    const studio = useStudioStore(pinia);
+    studio.snapshot = {
+      ...studio.snapshot,
+      roles: [first],
+      integration: {workspaceCapabilities: {'life-overview': true}},
+    };
+    const screen = mount(CompanionLifePane, {global: {plugins: [pinia]}});
+    try {
+      await flushPromises();
+      expect(screen.text()).toContain('虚构共创《纸鲸与灯》保存了第 2 稿');
+      expect(screen.text()).toContain('共创');
+      expect(screen.text()).not.toContain('今天还没有可核对的日常片段');
+      expect(screen.findAll('.life-list > li')).toHaveLength(1);
+      expect(screen.find('.life-list > li p').exists()).toBe(false);
+    } finally {
+      screen.unmount();
+    }
+  });
+
+  it('离家时说明离家天数，并按截断标记提示只显示最近 12 条', async () => {
+    const invoke = vi.fn(async (action, args) => ({
+      ok: true,
+      value:
+        action === 'life.today.view'
+          ? {
+              ...today(args.roleId, '2026-12-10', Date.UTC(2026, 11, 10)),
+              away: {id: 'visit-1', startedAt: '2026-12-08T01:00:00.000Z', days: 2},
+              whereabouts: {place: null, placeName: null, room: null, roomName: null, inside: null, known: false},
+              truncated: true,
+            }
+          : {},
+    }));
+    (window as {studio?: unknown}).studio = {invoke, onChange: () => () => {}};
+    const pinia = createPinia();
+    const studio = useStudioStore(pinia);
+    studio.snapshot = {
+      ...studio.snapshot,
+      roles: [first],
+      integration: {workspaceCapabilities: {'life-overview': true}},
+    };
+    const screen = mount(CompanionLifePane, {global: {plugins: [pinia]}});
+    try {
+      await flushPromises();
+      expect(screen.text()).toContain('离家第 3 天');
+      expect(screen.text()).not.toContain('小屋日常进行中');
+      expect(screen.text()).toContain('仅显示最近 12 条');
+    } finally {
+      screen.unmount();
+    }
+  });});

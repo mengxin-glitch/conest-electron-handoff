@@ -136,6 +136,27 @@ test('今天最多显示 12 条，超出只保留最近记录', t => {
   assert.equal(view.empty, false);
 });
 
+test('今天超过上限才标记截断，恰好 12 条不算截断', t => {
+  const f = fixture(t);
+  const crowded = f.role();
+  for (let index = 0; index < 13; index += 1) {
+    f.advance(`2026-12-09T09:${String(index).padStart(2, '0')}:00`);
+    f.add(crowded, `超出上限的第 ${index + 1} 句`);
+  }
+  const over = f.today({roleId: crowded});
+  assert.equal(over.items.length, 12);
+  assert.equal(over.truncated, true);
+
+  const exact = f.role('刚好十二句');
+  for (let index = 0; index < 12; index += 1) {
+    f.advance(`2026-12-09T10:${String(index).padStart(2, '0')}:00`);
+    f.add(exact, `刚好十二句的第 ${index + 1} 句`);
+  }
+  const full = f.today({roleId: exact});
+  assert.equal(full.items.length, 12);
+  assert.equal(full.truncated, false);
+});
+
 test('今天只显示当前私聊范围，其他角色与支线都不混入', t => {
   const f = fixture(t);
   const roleId = f.role();

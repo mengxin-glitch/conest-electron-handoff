@@ -498,3 +498,42 @@ test('三档宿主共用同一份只读生活视图，今天不被每类 6 条�
   assert.equal(capped.years[0].year, new Date(Date.now() + 8 * 3_600_000).getUTCFullYear());
   assert.equal((await standard('life.days.view', {roleId, period: 'year', offset: 31})).code, 'LIFE_DAYS_ARGUMENTS');
 });
+test('原档试接只读绑定角色的回顾，其他角色一律拒绝', async t => {
+  const {studio, roleId} = fixture(t);
+  const integration = new IntegrationState(studio);
+  const otherRoleId = studio.saveRole({name: '另一位伙伴', persona: '合成验收。'}).id;
+  studio.db.addMessage(roleId, 'desktop', 'user', '绑定角色在私聊里说过的一句。');
+  studio.db.addMessage(otherRoleId, 'desktop', 'user', '其他伙伴不该被原档试接读到的一句。');
+  const homeAway = {
+    status: () => ({active: null, recent: []}),
+    recentActivity: () => null,
+    invoke: () => {
+      throw Error('只读视图不应操作离家访问。');
+    },
+  };
+  studio.coreLife = createCoreLife(studio, homeAway);
+  const scope = studio.db.memory.scope(roleId, 'desktop');
+  const invoke = createReviewDispatcher({
+    studio,
+    integration,
+    homeAway,
+    friend: true,
+    standalone: true,
+    daily: true,
+    coreEdition: true,
+    originalBinding: {roleId, conversationId: scope.conversation.id, storyId: 'original-story', draftCount: 0},
+  });
+
+  const bound = success(await invoke('life.days.view', {roleId, period: 'week'}));
+  assert.deepEqual(
+    bound.items.map(item => item.text),
+    ['绑定角色在私聊里说过的一句。']
+  );
+  const foreign = await invoke('life.days.view', {roleId: otherRoleId, period: 'week'});
+  assert.equal(foreign.ok, false);
+  assert.equal(foreign.code, 'ORIGINAL_TRIAL_COMMAND');
+  for (const action of ['life.today.view', 'life.journey.view']) {
+    assert.equal((await invoke(action, {roleId})).code, 'ORIGINAL_TRIAL_COMMAND', action);
+    assert.equal((await invoke(action, {roleId: otherRoleId})).code, 'ORIGINAL_TRIAL_COMMAND', action);
+  }
+});

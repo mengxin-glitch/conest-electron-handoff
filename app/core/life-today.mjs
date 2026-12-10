@@ -121,15 +121,17 @@ export function createLifeToday(studio, {records, homeAway} = {}) {
         away,
       };
       try {
-        const {items} = records.read({roleId, start: dayStart, end: now + 1, now, limit: TODAY_LIMIT});
+        // 多读一条才能可靠判断是否超出上限，避免把“恰好 12 条”误标成截断。
+        const {items} = records.read({roleId, start: dayStart, end: now + 1, now, limit: TODAY_LIMIT + 1});
+        const truncated = items.length > TODAY_LIMIT;
         const shown = items.slice(0, TODAY_LIMIT);
-        return {...frame, items: shown, empty: shown.length === 0, reason: null};
+        return {...frame, items: shown, truncated, empty: shown.length === 0, reason: null};
       } catch (error) {
         const reason = knownFailure(error) ?? {
           code: LIFE_VIEW_FAILURES.unverified,
           message: LIFE_VIEW_MESSAGES[LIFE_VIEW_FAILURES.unverified],
         };
-        return {...frame, items: [], empty: true, reason};
+        return {...frame, items: [], truncated: false, empty: true, reason};
       }
     },
   });

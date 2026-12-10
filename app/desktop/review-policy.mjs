@@ -20,13 +20,15 @@ const originalTrialReads = new Set(
   group.list group.view group.participant.ownerInfo group.share.ownerList
   story.view story.homeResume story.draft memory.source memory.candidates memory.candidate.source
   home.snapshot home.events home.memory home.digest home.away.status home.away.read
-  life.state.view life.memory.view life.days.view
+  life.state.view life.memory.view
   integration.view pets.status portraits.read adapters.health model.requests recall.mode recall.basis recall.source
   runtime.status maintenance.status maintenance.withdrawals.status safe.status
 `
     .trim()
     .split(/\s+/u)
 );
+// 带角色参数的读必须先核对绑定归属：原档试接只允许读绑定角色自己的回顾。
+const originalTrialScopedReads = new Set(['life.days.view']);
 const originalTrialControls = new Set([
   'home.away.leave',
   'home.away.return',
@@ -61,6 +63,7 @@ const originalTrialEdits = new Set([
 
 function allowedOriginalTrial(action, args, binding) {
   if (action === 'recall.mode') return empty(args);
+  if (originalTrialScopedReads.has(action)) return args.roleId === binding.roleId;
   if (originalTrialReads.has(action) || Object.hasOwn(PRIVATE_READ_METHODS, action)) return true;
   if (action === 'integration.move') return args.roleId === binding.roleId;
   if (originalTrialControls.has(action)) return true;
@@ -166,7 +169,7 @@ function checkReviewAccess(action, args, {originalBinding, previewScene, friend,
 const contactActions = new Set(['contact.status', 'contact.budget', 'contact.save', 'contact.dnd', 'contact.review']);
 
 function exposesWorkspaceAction(action, {originalBinding, friend, standalone, privateVoice}) {
-  if (originalBinding) return originalTrialReads.has(action);
+  if (originalBinding) return originalTrialReads.has(action) || originalTrialScopedReads.has(action);
   if (privateVoice?.handles(action)) return true;
   if (contactActions.has(action) && !standalone) return false;
   return supported.has(action) || (friend && action === 'friend.demo.enable');

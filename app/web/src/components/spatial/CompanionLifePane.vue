@@ -59,12 +59,14 @@ const currentResult = computed(() => {
 const today = computed(() => (currentResult.value?.kind === 'today' ? currentResult.value.value : null));
 const journey = computed(() => (currentResult.value?.kind === 'journey' ? currentResult.value.value : null));
 const days = computed(() => (currentResult.value?.kind === 'days' ? currentResult.value.value : null));
+// 今天、回顾、年度总览共用同一处原因提示，避免把“读不到”渲染成“没有记录”。
+const viewReason = computed(() => today.value?.reason ?? days.value?.reason ?? journey.value?.reason ?? null);
 const whereabouts = computed(() => {
   const location = today.value?.whereabouts;
   if (!location) return '';
   return (location.place === 'home' ? location.roomName || location.placeName : location.placeName) ?? '';
 });
-const items = computed(() => today.value?.items.filter(item => item.kind !== 'story') ?? days.value?.items ?? []);
+const items = computed(() => today.value?.items ?? days.value?.items ?? []);
 
 function refresh() {
   revision.value++;
@@ -188,72 +190,76 @@ async function inspectSource(item: Today['items'][number]) {
       {{ failed }}
       <button type="button" class="btn-quiet" @click="refresh">重试</button>
     </p>
-    <template v-else-if="journey">
-      <p class="muted">从 {{ journey.bornOn }} 认识至今 · {{ journey.daysTogether }} 天</p>
-      <ul class="life-list">
-        <li v-for="year in journey.years" :key="year.year">
-          <h3>{{ year.label }}</h3>
-          <p v-if="year.empty" class="faint">没有可核对的记录。</p>
-          <ul v-else class="life-highlights">
-            <li v-for="highlight in year.highlights" :key="highlight">{{ highlight }}</li>
-          </ul>
-          <button type="button" class="btn-quiet" @click="showYear(year.year)">打开 {{ year.year }} 年</button>
-        </li>
-      </ul>
-    </template>
-    <template v-else-if="today || days">
-      <p v-if="today?.reason || days?.reason" class="life-notice" role="status">
-        {{ today?.reason?.message ?? days?.reason?.message }}
+    <template v-else-if="journey || today || days">
+      <p v-if="viewReason" class="life-notice" role="status">
+        {{ viewReason.message }}
         <button type="button" class="btn-quiet" @click="refresh">重新核对</button>
       </p>
-      <div v-if="today && (whereabouts || today.away || today.period.label)" class="life-status">
-        <House :size="16" aria-hidden="true" />
-        <span v-if="whereabouts">在{{ whereabouts }}</span>
-        <span v-else-if="today.away">小屋日常进行中</span>
-        <span v-if="today.period.label">{{ today.period.label }}</span>
-      </div>
-      <div v-if="days" class="life-controls">
-        <button
-          type="button"
-          class="btn-quiet"
-          :disabled="!days.hasOlder"
-          aria-label="更早"
-          @click="pick(selection.page, selection.offset + 1)"
-        >
-          <ChevronLeft :size="16" aria-hidden="true" />
-        </button>
-        <strong>{{ days.label }}</strong>
-        <button
-          type="button"
-          class="btn-quiet"
-          :disabled="selection.offset === 0"
-          aria-label="更近"
-          @click="pick(selection.page, selection.offset - 1)"
-        >
-          <ChevronRight :size="16" aria-hidden="true" />
-        </button>
-      </div>
-      <p v-if="!items.length && !today?.reason && !days?.reason" class="muted">
-        {{ days?.chronicle[0] ?? '今天还没有可核对的日常片段。' }}
-      </p>
-      <ul v-else-if="items.length" class="life-list">
-        <li v-for="item in items" :key="item.id">
-          <div class="life-item-label">
-            <time :datetime="new Date(item.at).toISOString()">{{ clock.format(item.at) }}</time>
-            <span>{{ kindNames[item.kind] }}</span>
-          </div>
-          <strong>{{ item.title }}</strong>
-          <p v-if="item.text">{{ item.text }}</p>
+      <template v-if="journey">
+        <p class="muted">从 {{ journey.bornOn }} 认识至今 · {{ journey.daysTogether }} 天</p>
+        <ul class="life-list">
+          <li v-for="year in journey.years" :key="year.year">
+            <h3>{{ year.label }}</h3>
+            <p v-if="year.empty && !viewReason" class="faint">没有可核对的记录。</p>
+            <ul v-else-if="year.highlights.length" class="life-highlights">
+              <li v-for="highlight in year.highlights" :key="highlight">{{ highlight }}</li>
+            </ul>
+            <button type="button" class="btn-quiet" @click="showYear(year.year)">打开 {{ year.year }} 年</button>
+          </li>
+        </ul>
+        <p v-if="journey.hasEarlier" class="faint">更早的年份未在本次展开，这里按北京时间逐年最多显示 30 年。</p>
+      </template>
+      <template v-else>
+        <div v-if="today && (whereabouts || today.away || today.period.label)" class="life-status">
+          <House :size="16" aria-hidden="true" />
+          <span v-if="today.away">离家第 {{ today.away.days + 1 }} 天</span>
+          <span v-else-if="whereabouts">在{{ whereabouts }}</span>
+          <span v-if="today.period.label">{{ today.period.label }}</span>
+        </div>
+        <div v-if="days" class="life-controls">
           <button
-            v-if="item.sourceId && item.roleId === roleId && item.room === 'desktop'"
             type="button"
             class="btn-quiet"
-            @click="inspectSource(item)"
+            :disabled="!days.hasOlder"
+            aria-label="更早"
+            @click="pick(selection.page, selection.offset + 1)"
           >
-            核对原文
+            <ChevronLeft :size="16" aria-hidden="true" />
           </button>
-        </li>
-      </ul>
+          <strong>{{ days.label }}</strong>
+          <button
+            type="button"
+            class="btn-quiet"
+            :disabled="selection.offset === 0"
+            aria-label="更近"
+            @click="pick(selection.page, selection.offset - 1)"
+          >
+            <ChevronRight :size="16" aria-hidden="true" />
+          </button>
+        </div>
+        <p v-if="today?.truncated" class="faint">仅显示最近 {{ today?.items.length }} 条，更早的记录可在回顾里查看。</p>
+        <p v-if="!items.length && !viewReason" class="muted">
+          {{ days?.chronicle[0] ?? '今天还没有可核对的日常片段。' }}
+        </p>
+        <ul v-else-if="items.length" class="life-list">
+          <li v-for="item in items" :key="item.id">
+            <div class="life-item-label">
+              <time :datetime="new Date(item.at).toISOString()">{{ clock.format(item.at) }}</time>
+              <span>{{ kindNames[item.kind] }}</span>
+            </div>
+            <strong>{{ item.title }}</strong>
+            <p v-if="item.text">{{ item.text }}</p>
+            <button
+              v-if="item.sourceId && item.roleId === roleId && item.room === 'desktop'"
+              type="button"
+              class="btn-quiet"
+              @click="inspectSource(item)"
+            >
+              核对原文
+            </button>
+          </li>
+        </ul>
+      </template>
     </template>
   </section>
 </template>
