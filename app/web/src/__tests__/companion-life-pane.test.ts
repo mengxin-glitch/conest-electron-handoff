@@ -109,7 +109,11 @@ describe('伙伴日常工作台', () => {
     (window as {studio?: unknown}).studio = {invoke, onChange: () => () => {}};
     const pinia = createPinia();
     const studio = useStudioStore(pinia);
-    studio.snapshot = {...studio.snapshot, roles: [first], integration: {workspaceCapabilities: {'life-overview': false}}};
+    studio.snapshot = {
+      ...studio.snapshot,
+      roles: [first],
+      integration: {workspaceCapabilities: {'life-overview': false}},
+    };
     const screen = mount(CompanionLifePane, {global: {plugins: [pinia]}});
     try {
       expect(screen.find('.life-header').exists()).toBe(true);
@@ -283,8 +287,11 @@ describe('伙伴日常工作台', () => {
       await flushPromises();
       expect(screen.text()).toContain('离家第 3 天');
       expect(screen.text()).not.toContain('小屋日常进行中');
-      expect(screen.text()).toContain('仅显示最近 12 条');
+      // 该 mock 只返回 8 条，截断文案仍应是固定的上限，不跟随 items.length。
+      expect(screen.text()).toContain('只显示最近 12 条');
+      expect(screen.text()).not.toContain('只显示最近 8 条');
     } finally {
       screen.unmount();
     }
-  });});
+  });
+});

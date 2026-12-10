@@ -39,6 +39,8 @@ const clock = new Intl.DateTimeFormat('zh-CN', {
 });
 const dayMs = 86_400_000;
 const shanghaiMs = 28_800_000;
+// 今天页固定展示上限，与 core 的 life.today 上限一致；文案只用它，不跟随实际返回条数。
+const todayShownLimit = 12;
 const kindNames = {chat: '私聊', home: '小屋', memory: '记忆', simulation: '小屋模拟', story: '共创'};
 const periods: Array<{value: Period; label: string}> = [
   {value: 'year', label: '按年'},
@@ -237,7 +239,9 @@ async function inspectSource(item: Today['items'][number]) {
             <ChevronRight :size="16" aria-hidden="true" />
           </button>
         </div>
-        <p v-if="today?.truncated" class="faint">仅显示最近 {{ today?.items.length }} 条，更早的记录可在回顾里查看。</p>
+        <p v-if="today?.truncated" class="faint">
+          今天记录较多，只显示最近 {{ todayShownLimit }} 条。更早记录可在回顾里查看。
+        </p>
         <p v-if="!items.length && !viewReason" class="muted">
           {{ days?.chronicle[0] ?? '今天还没有可核对的日常片段。' }}
         </p>
